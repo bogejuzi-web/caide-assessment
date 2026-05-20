@@ -1,0 +1,831 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目管理 - 睿聆智能云（v2.3.1 升级原型）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { 'pri': '#00897B', 'pri-dark': '#00695C', 'pri-light': '#e0f2f1' } } }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body{font-size:13px}[x-cloak]{display:none!important}</style>
+</head>
+<body class="m-0 p-0 bg-gray-100">
+<div x-data="projectApp()" x-cloak class="flex flex-col h-screen overflow-hidden">
+
+  <!-- 顶部导航 -->
+  <header class="h-10 bg-pri flex items-center px-4 flex-shrink-0 z-50" style="min-height:40px;max-height:40px;">
+    <div class="flex items-center gap-1.5 mr-6"><span class="text-white text-base">💎</span><span class="text-white font-medium" style="font-size:15px;">睿聆智能云</span></div>
+    <nav class="flex items-center gap-0.5 h-full">
+      <a href="01-pending-list-daiban.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10">🏠 客服工作台</a>
+      <a href="04-service-management-fuwu.html" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium">📋 业务工作台</a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10">⚙️ 系统配置台</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none" />
+      <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs text-white">👤</div>
+    </div>
+  </header>
+
+  <!-- Tab 栏 -->
+  <div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px;">
+    <span class="text-gray-400 text-xs cursor-pointer px-1.5 mr-1">&lt;</span>
+    <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px;">项目管理 <span class="text-gray-300 ml-0.5">×</span></span>
+  </div>
+
+  <div class="flex flex-1 overflow-hidden">
+    <!-- 左侧菜单 -->
+    <aside class="bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0" style="width:160px;">
+      <nav class="py-1">
+        <a href="04-service-management-fuwu.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 border-l-transparent">📋 服务管理</a>
+        <a href="05-product-management-chanpin.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 border-l-transparent">📦 产品管理</a>
+        <a href="06-project-management-xiangmu.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] bg-pri-light text-pri font-medium border-l-pri">📁 项目管理</a>
+        <a href="08-member-management-huiyuan.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 border-l-transparent">👥 会员管理</a>
+        <a href="#" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 border-l-transparent">🏢 供应商管理</a>
+      </nav>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="flex-1 overflow-y-auto bg-white p-4">
+
+      <!-- ===== 视图切换：项目列表 / 项目详情 ===== -->
+
+      <!-- ========== 项目列表视图 (8.4) ========== -->
+      <template x-if="view === 'list'">
+        <div>
+          <div class="flex items-center gap-3 mb-3 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">项目名称：</label>
+              <input type="text" x-model="searchName" placeholder="请输入项目名称" class="w-44 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">合作方：</label>
+              <select class="w-40 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+                <option value="">全部</option>
+                <option>平安保险</option>
+                <option>太平洋保险</option>
+              </select>
+            </div>
+            <button class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark">🔍 查询</button>
+            <button @click="searchName=''" class="bg-white text-gray-600 border border-gray-300 px-4 py-1 rounded text-sm hover:text-pri hover:border-pri">🔄 重置</button>
+          </div>
+
+          <!-- 表格 -->
+          <div class="border border-gray-200 rounded overflow-hidden">
+            <table class="w-full" style="border-collapse:collapse;">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="w-8 px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">项目编号</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">项目名称</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">合作方</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">有效期</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">状态</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(row, idx) in projects" :key="row.id">
+                  <tr class="hover:bg-gray-50 transition-colors" :class="idx < projects.length - 1 ? 'border-b border-gray-100' : ''">
+                    <td class="px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.id"></td>
+                    <td class="px-3 py-2.5 text-sm text-pri cursor-pointer hover:underline" @click="openDetail(row)" x-text="row.name"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.partner"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap" x-text="row.period"></td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-block px-2 py-0.5 rounded text-xs border"
+                        :class="row.status === '启用' ? 'bg-green-50 text-green-600 border-green-200' : 'bg-gray-100 text-gray-500 border-gray-200'"
+                        x-text="row.status"></span>
+                    </td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <span class="text-pri text-xs cursor-pointer hover:underline mr-2" @click="openDetail(row)">编辑</span>
+                      <span class="text-red-500 text-xs cursor-pointer hover:underline">删除</span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 分页 -->
+          <div class="flex items-center justify-between mt-3 text-xs text-gray-500">
+            <button @click="view='basic'" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">+ 新增项目</button>
+            <div class="flex items-center gap-2">
+              <span>共 <strong class="text-gray-700" x-text="projects.length"></strong> 条</span>
+              <span class="w-6 h-6 border border-pri bg-pri text-white rounded flex items-center justify-center cursor-pointer">1</span>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ========== 基本信息视图 (8.5) ========== -->
+      <template x-if="view === 'basic'">
+        <div>
+          <!-- 标题 -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-semibold text-gray-800">增加项目信息</span>
+            <span @click="view='list'" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+          </div>
+
+          <!-- 步骤条 -->
+          <div class="flex items-center justify-center gap-6 mb-6">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri font-medium">基本信息</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">2</span>
+              <span class="text-sm text-gray-500">产品配置</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-gray-300 text-white text-xs flex items-center justify-center">3</span>
+              <span class="text-sm text-gray-400">前端配置</span>
+            </div>
+          </div>
+
+          <!-- 表单 -->
+          <div class="max-w-3xl mx-auto">
+
+            <!-- 项目名称 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5"><span class="text-red-500">*</span> 项目名称：</label>
+              <div class="flex-1">
+                <input type="text" placeholder="请输入项目名称" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+              </div>
+            </div>
+
+            <!-- 所属企业 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5"><span class="text-red-500">*</span> 所属企业：</label>
+              <div class="flex-1">
+                <select class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri">
+                  <option value="">请选择所属企业</option>
+                  <option>平安保险</option>
+                  <option>太平洋保险</option>
+                  <option>中国人寿</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 项目时间 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5"><span class="text-red-500">*</span> 项目时间：</label>
+              <div class="flex-1 flex items-center gap-2">
+                <input type="text" placeholder="开始日期" class="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                <span class="text-gray-400 text-sm">→</span>
+                <input type="text" placeholder="结束日期" class="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                <span class="text-gray-400 text-sm">📅</span>
+              </div>
+            </div>
+
+            <!-- 服务号码类型 -->
+            <div class="flex items-center mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2"><span class="text-red-500">*</span> 服务号码类型：</label>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="phoneType" value="无" class="accent-pri" /> 无
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="phoneType" value="通用号码" class="accent-pri" checked /> 通用号码
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="phoneType" value="服务小号" class="accent-pri" /> 服务小号
+                </label>
+              </div>
+            </div>
+
+            <!-- 鉴权方式 -->
+            <div class="flex items-center mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2"><span class="text-red-500">*</span> 鉴权方式：</label>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="authType" value="无" class="accent-pri" /> 无
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="authType" value="会员备案" class="accent-pri" checked /> 会员备案
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="authType" value="服务小号" class="accent-pri" /> 服务小号
+                </label>
+              </div>
+            </div>
+
+            <!-- 会员备案方式 -->
+            <div class="flex items-center mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2"><span class="text-red-500">*</span> 会员备案方式：</label>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="registerType" value="不需要备案" class="accent-pri" /> 不需要备案
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="registerType" value="EXCEL导入" class="accent-pri" /> EXCEL导入
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="registerType" value="接口备案" class="accent-pri" /> 接口备案
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="registerType" value="三方调取查询" class="accent-pri" /> 三方调取查询
+                </label>
+              </div>
+            </div>
+
+            <!-- 备案字段 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5">备案字段：</label>
+              <div class="flex-1">
+                <input type="text" placeholder="请选择备案字段" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+              </div>
+            </div>
+
+            <!-- 是否开启白名单 -->
+            <div class="flex items-center mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2">是否开启白名单：</label>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="whitelist" value="是" class="accent-pri" /> 是
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="whitelist" value="否" class="accent-pri" checked /> 否
+                </label>
+              </div>
+            </div>
+
+            <!-- 是否埋名服务 -->
+            <div class="flex items-center mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2"><span class="text-red-500">*</span> 是否埋名服务：</label>
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="anonymous" value="不埋名" class="accent-pri" /> 不埋名
+                </label>
+                <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="anonymous" value="埋名" class="accent-pri" /> 埋名
+                </label>
+              </div>
+            </div>
+
+            <!-- 对外服务主体 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5">对外服务主体：</label>
+              <div class="flex-1">
+                <input type="text" placeholder="请输入对外服务主体" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+              </div>
+            </div>
+
+            <!-- 项目欢迎语 -->
+            <div class="flex items-start mb-5">
+              <label class="text-sm text-gray-600 whitespace-nowrap w-32 text-right pr-2 pt-1.5">项目欢迎语：</label>
+              <div class="flex-1 flex items-center gap-2">
+                <input type="text" placeholder="请输入项目欢迎语" class="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                <button class="bg-pri text-white px-3 py-1.5 rounded text-sm hover:bg-pri-dark whitespace-nowrap">添加+</button>
+              </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div class="flex items-center justify-end gap-3 mt-6">
+              <button @click="view='list'" class="bg-white text-gray-600 border border-gray-300 px-5 py-1.5 rounded text-sm hover:text-pri hover:border-pri">关闭</button>
+              <button @click="view='products'" class="bg-pri text-white px-5 py-1.5 rounded text-sm hover:bg-pri-dark">下一步</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ========== 产品配置视图 (8.6 + 8.7) ========== -->
+      <template x-if="view === 'products'">
+        <div>
+          <!-- 标题 -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-semibold text-gray-800">增加项目信息</span>
+            <span @click="view='list'" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+          </div>
+
+          <!-- 步骤条 -->
+          <div class="flex items-center justify-center gap-6 mb-6">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri">基本信息</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri font-medium">产品配置</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-gray-300 text-white text-xs flex items-center justify-center">3</span>
+              <span class="text-sm text-gray-400">前端配置</span>
+            </div>
+          </div>
+
+          <div class="max-w-3xl mx-auto">
+            <!-- 产品列表 -->
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm text-gray-700 font-medium">已关联产品</span>
+              <button @click="showAddProduct = true" class="bg-pri text-white px-3 py-1 rounded text-xs hover:bg-pri-dark">+ 新增产品</button>
+            </div>
+
+            <div class="border border-gray-200 rounded overflow-hidden">
+              <table class="w-full" style="border-collapse:collapse;">
+                <thead>
+                  <tr class="bg-gray-50">
+                    <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">产品编号</th>
+                    <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">产品名称</th>
+                    <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">包含服务</th>
+                    <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">操作</th>
+                  </tr>
+                </thead>
+              <tbody>
+                <template x-for="(row, idx) in projectProducts" :key="row.id">
+                  <tr class="hover:bg-gray-50 transition-colors" :class="idx < projectProducts.length - 1 ? 'border-b border-gray-100' : ''">
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.id"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.name"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500" x-text="row.services"></td>
+                    <td class="px-3 py-2.5">
+                      <span class="text-red-500 text-xs cursor-pointer hover:underline">移除</span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 mt-6">
+              <button @click="view='basic'" class="bg-white text-gray-600 border border-gray-300 px-5 py-1.5 rounded text-sm hover:text-pri hover:border-pri">← 上一步</button>
+              <button @click="view='frontend'" class="bg-pri text-white px-5 py-1.5 rounded text-sm hover:bg-pri-dark">下一步</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== 新增产品弹窗 (8.7) ===== -->
+      <template x-if="showAddProduct">
+        <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" @click.self="showAddProduct = false">
+          <div class="bg-white rounded-lg shadow-xl w-[550px] max-h-[70vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200">
+              <span class="text-sm font-medium text-gray-800">选择产品</span>
+              <span @click="showAddProduct = false" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+            </div>
+            <div class="px-5 py-4">
+              <div class="border border-gray-200 rounded overflow-hidden">
+                <table class="w-full" style="border-collapse:collapse;">
+                  <thead>
+                    <tr class="bg-gray-50">
+                      <th class="w-8 px-3 py-2 text-center"><input type="checkbox" class="accent-pri" /></th>
+                      <th class="px-3 py-2 text-left text-xs text-gray-500 font-medium">产品名称</th>
+                      <th class="px-3 py-2 text-left text-xs text-gray-500 font-medium">包含服务</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(p, idx) in availableProducts" :key="p.id">
+                      <tr class="hover:bg-gray-50" :class="idx < availableProducts.length - 1 ? 'border-b border-gray-100' : ''">
+                        <td class="px-3 py-2 text-center"><input type="checkbox" class="accent-pri" /></td>
+                        <td class="px-3 py-2 text-sm text-gray-700" x-text="p.name"></td>
+                        <td class="px-3 py-2 text-sm text-gray-500" x-text="p.services"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200">
+              <button @click="showAddProduct = false" class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm">取消</button>
+              <button @click="showAddProduct = false" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">确认添加</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ========== 前端配置视图 (8.8) ========== -->
+      <template x-if="view === 'frontend'">
+        <div>
+          <!-- 标题 -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-semibold text-gray-800">编辑项目信息</span>
+            <span @click="view='list'" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+          </div>
+
+          <!-- 步骤条 -->
+          <div class="flex items-center justify-center gap-6 mb-6">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri">基本信息</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri">产品配置</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pri text-white text-xs flex items-center justify-center">✓</span>
+              <span class="text-sm text-pri font-medium">前端配置</span>
+            </div>
+          </div>
+
+          <div class="max-w-3xl mx-auto">
+
+            <!-- 开启H5前端页面 -->
+            <div class="flex items-center gap-2 mb-3">
+              <label class="text-sm text-gray-700"><span class="text-red-500">*</span> 开启H5前端页面：</label>
+              <div @click="h5Enabled = !h5Enabled"
+                   class="w-11 h-6 rounded-full cursor-pointer relative transition-colors duration-200"
+                   :class="h5Enabled ? 'bg-pri' : 'bg-gray-300'">
+                <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all duration-200 shadow-sm"
+                     :class="h5Enabled ? 'right-0.5' : 'left-0.5'"></div>
+              </div>
+            </div>
+
+            <!-- 是否开启激活码验证页面 -->
+            <div class="flex items-center gap-2 mb-3" x-data="{activationEnabled: false}">
+              <label class="text-sm text-gray-700">是否开启激活码验证页面：</label>
+              <div @click="activationEnabled = !activationEnabled"
+                   class="w-11 h-6 rounded-full cursor-pointer relative transition-colors duration-200"
+                   :class="activationEnabled ? 'bg-pri' : 'bg-gray-300'">
+                <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all duration-200 shadow-sm"
+                     :class="activationEnabled ? 'right-0.5' : 'left-0.5'"></div>
+              </div>
+            </div>
+
+            <!-- 校验选项 -->
+            <div class="mb-2 pl-4 space-y-2">
+              <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input type="checkbox" class="accent-pri" /> 填写信息短信校验
+              </label>
+              <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input type="checkbox" class="accent-pri" /> 填写信息姓名+身份证校验
+              </label>
+            </div>
+            <p class="text-[11px] text-gray-400 mb-5 pl-4">⚠️ 若开启校验项，请确保项目中配置了相关必填备案字段</p>
+
+            <!-- 显示服务入口 -->
+            <div class="mb-5">
+              <label class="text-sm text-gray-700 mb-3 block"><span class="text-red-500">*</span> 显示服务入口：</label>
+
+              <div class="space-y-0">
+                <!-- 电话医生 -->
+                <div class="border border-gray-200 rounded-t px-4 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                    <input type="text" value="电话医生" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" />
+                  </div>
+                  <span class="text-gray-400 text-sm cursor-pointer">›</span>
+                </div>
+
+                <!-- 在线医生 -->
+                <div class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                    <input type="text" value="在线医生" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" />
+                  </div>
+                  <span class="text-gray-400 text-sm cursor-pointer">›</span>
+                </div>
+
+                <!-- 绿通服务 -->
+                <div class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                    <input type="text" value="绿通服务" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" />
+                  </div>
+                  <span class="text-gray-400 text-sm cursor-pointer">›</span>
+                </div>
+
+                <!-- 购药服务（展开状态） -->
+                <div x-data="{expanded: true}">
+                  <div @click="expanded = !expanded" class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-2">
+                      <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                      <input type="text" value="购药服务" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" @click.stop />
+                    </div>
+                    <span class="text-gray-400 text-sm transition-transform" :class="expanded ? 'rotate-90' : ''">›</span>
+                  </div>
+                  <div x-show="expanded" class="border border-gray-200 border-t-0 px-6 py-3">
+                    <div class="flex items-center gap-2">
+                      <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 购药服务链接：</label>
+                      <input type="text" value="http://t.jianbaolife.com/7dn" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm outline-none focus:border-pri" />
+                      <span class="text-gray-400 text-sm cursor-pointer">👁</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 健康资讯（开关） -->
+                <div class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                    <input type="text" value="健康资讯" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" @click.stop />
+                  </div>
+                  <span class="text-gray-400 text-sm cursor-pointer">›</span>
+                </div>
+
+                <!-- 体检报告解读服务 -->
+                <div x-data="{expanded: false}">
+                  <div @click="expanded = !expanded" class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-2">
+                      <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                      <input type="text" value="体检报告解读" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" @click.stop />
+                    </div>
+                    <span class="text-gray-400 text-sm transition-transform" :class="expanded ? 'rotate-90' : ''">›</span>
+                  </div>
+                  <div x-show="expanded" class="border border-gray-200 border-t-0 px-6 py-4 space-y-3">
+                    <!-- 上传图标图片 -->
+                    <div>
+                      <label class="text-sm text-gray-600 mb-2 block">图标图片：</label>
+                      <div class="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-pri hover:text-pri text-gray-400 transition">
+                        <span class="text-xl leading-none">+</span>
+                        <span class="text-[10px] mt-0.5">上传图标</span>
+                      </div>
+                    </div>
+                    <!-- 服务方式 -->
+                    <div x-data="{reportServiceType:'phone'}">
+                      <label class="text-sm text-gray-600 mb-2 block">服务方式：</label>
+                      <div class="flex items-center gap-4 mb-3">
+                        <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" name="reportType" value="phone" x-model="reportServiceType" class="accent-pri" /> 拨打电话</label>
+                        <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" name="reportType" value="wechat" x-model="reportServiceType" class="accent-pri" /> 添加微信</label>
+                        <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" name="reportType" value="none" x-model="reportServiceType" class="accent-pri" /> 无人工</label>
+                      </div>
+                      <!-- 拨打电话 → 输入电话号码 -->
+                      <div x-show="reportServiceType === 'phone'" class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 电话号码：</label>
+                        <input type="text" placeholder="请输入电话号码" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm outline-none focus:border-pri" />
+                      </div>
+                      <!-- 添加微信 → 上传二维码 -->
+                      <div x-show="reportServiceType === 'wechat'">
+                        <label class="text-sm text-gray-600 mb-2 block"><span class="text-red-500">*</span> 微信二维码：</label>
+                        <div class="w-24 h-24 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-pri hover:text-pri text-gray-400 transition">
+                          <span class="text-2xl leading-none">+</span>
+                          <span class="text-[10px] mt-0.5">上传二维码</span>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- 每天限制提交次数 -->
+                    <div class="flex items-center gap-2">
+                      <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 每天限制提交次数：</label>
+                      <input type="number" value="3" min="1" class="w-20 border border-gray-300 rounded px-2.5 py-1.5 text-sm outline-none focus:border-pri text-center" />
+                      <span class="text-xs text-gray-400">次/天</span>
+                    </div>
+                    <!-- 服务介绍（富文本） -->
+                    <div>
+                      <label class="text-sm text-gray-600 mb-1 block">服务介绍：</label>
+                      <div class="border border-gray-200 rounded overflow-hidden">
+                        <div class="flex items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                          <span class="px-1 cursor-pointer hover:text-gray-800">正文▾</span><span class="px-1 cursor-pointer hover:text-gray-800">❝</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800 font-bold">B</span><span class="px-1 cursor-pointer hover:text-gray-800 underline">U</span><span class="px-1 cursor-pointer hover:text-gray-800 italic">I</span><span class="px-1 cursor-pointer hover:text-gray-800">···▾</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800">A▾</span><span class="px-1 cursor-pointer hover:text-gray-800">🅰▾</span>
+                          <span class="text-gray-300 mx-0.5">|</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800">默认字号▾</span><span class="px-1 cursor-pointer hover:text-gray-800">默认字体▾</span><span class="px-1 cursor-pointer hover:text-gray-800">默认行高▾</span>
+                          <span class="text-gray-300 mx-0.5">|</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800">☰</span><span class="px-1 cursor-pointer hover:text-gray-800">☰</span><span class="px-1 cursor-pointer hover:text-gray-800">☑</span><span class="px-1 cursor-pointer hover:text-gray-800">≡▾</span><span class="px-1 cursor-pointer hover:text-gray-800">▦▾</span>
+                        </div>
+                        <div class="flex items-center gap-0.5 px-2 py-1 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                          <span class="px-1 cursor-pointer hover:text-gray-800">😊▾</span><span class="px-1 cursor-pointer hover:text-gray-800">🔗</span><span class="px-1 cursor-pointer hover:text-gray-800">🖼▾</span><span class="px-1 cursor-pointer hover:text-gray-800">📹▾</span><span class="px-1 cursor-pointer hover:text-gray-800">▦▾</span><span class="px-1 cursor-pointer hover:text-gray-800">⟨⟩</span><span class="px-1 cursor-pointer hover:text-gray-800">≡</span>
+                          <span class="text-gray-300 mx-0.5">|</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800">↩</span><span class="px-1 cursor-pointer hover:text-gray-800">↪</span>
+                          <span class="text-gray-300 mx-0.5">|</span>
+                          <span class="px-1 cursor-pointer hover:text-gray-800">⛶</span>
+                        </div>
+                        <div contenteditable="true" class="px-3 py-2 min-h-[100px] text-sm text-gray-700 outline-none">AI智能体检报告解读服务，上传您的体检报告，系统将自动识别并分析各项指标，生成专业的健康解读报告。</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 通用服务（可添加多个，可展开配置） -->
+                <template x-for="(gs, gsi) in generalServices" :key="gsi">
+                  <div>
+                    <div class="border border-gray-200 border-t-0 px-4 py-3 flex items-center justify-between cursor-pointer" :class="gsi === generalServices.length - 1 && !gs.expanded ? 'rounded-b' : ''" @click="gs.expanded = !gs.expanded">
+                      <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-pri text-white text-xs flex items-center justify-center">✓</span>
+                        <input type="text" x-model="gs.name" class="text-sm text-gray-800 border border-transparent hover:border-gray-300 focus:border-pri rounded px-1.5 py-0.5 outline-none w-32" @click.stop />
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button @click.stop="generalServices.splice(gsi, 1)" x-show="generalServices.length > 1" class="text-red-400 hover:text-red-600 text-xs">删除</button>
+                        <span class="text-gray-400 text-sm transition-transform" :class="gs.expanded ? 'rotate-90' : ''">›</span>
+                      </div>
+                    </div>
+                    <!-- 展开内容 -->
+                    <div x-show="gs.expanded" class="border border-gray-200 border-t-0 px-6 py-4 space-y-4" :class="gsi === generalServices.length - 1 ? 'rounded-b' : ''">
+
+                      <!-- 上传图标图片 -->
+                      <div>
+                        <label class="text-sm text-gray-600 mb-2 block">图标图片：</label>
+                        <div class="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-pri hover:text-pri text-gray-400 transition">
+                          <span class="text-xl leading-none">+</span>
+                          <span class="text-[10px] mt-0.5">上传图标</span>
+                        </div>
+                      </div>
+
+                      <!-- 服务方式选择 -->
+                      <div>
+                        <label class="text-sm text-gray-600 mb-2 block">服务方式：</label>
+                        <div class="flex items-center gap-4">
+                          <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" :name="'gsType_'+gsi" value="phone" x-model="gs.type" class="accent-pri" /> 拨打电话</label>
+                          <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" :name="'gsType_'+gsi" value="wechat" x-model="gs.type" class="accent-pri" /> 添加微信</label>
+                          <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" :name="'gsType_'+gsi" value="form" x-model="gs.type" class="accent-pri" /> 提交表单</label>
+                          <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="radio" :name="'gsType_'+gsi" value="link" x-model="gs.type" class="accent-pri" /> 跳转链接</label>
+                        </div>
+                      </div>
+
+                      <!-- 拨打电话 -->
+                      <template x-if="gs.type === 'phone'">
+                        <div class="space-y-3">
+                          <div class="flex items-center gap-2">
+                            <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 电话号码：</label>
+                            <input type="text" x-model="gs.phone" placeholder="请输入电话号码" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm outline-none focus:border-pri" />
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 关联服务：</label>
+                            <select x-model="gs.relatedService" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-600 outline-none focus:border-pri">
+                              <option value="">请选择本项目服务</option>
+                              <option>电话医生</option>
+                              <option>绿通服务</option>
+                              <option>通用服务工单</option>
+                              <option>OCR核保</option>
+                            </select>
+                          </div>
+                        </div>
+                      </template>
+
+                      <!-- 添加微信 -->
+                      <template x-if="gs.type === 'wechat'">
+                        <div class="space-y-3">
+                          <div>
+                            <label class="text-sm text-gray-600 mb-2 block"><span class="text-red-500">*</span> 微信二维码：</label>
+                            <div class="w-24 h-24 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-pri hover:text-pri text-gray-400 transition">
+                              <span class="text-2xl leading-none">+</span>
+                              <span class="text-[10px] mt-0.5">上传二维码</span>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 关联服务：</label>
+                            <select x-model="gs.relatedService" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-600 outline-none focus:border-pri">
+                              <option value="">请选择本项目服务</option>
+                              <option>电话医生</option>
+                              <option>绿通服务</option>
+                              <option>通用服务工单</option>
+                              <option>OCR核保</option>
+                            </select>
+                          </div>
+                        </div>
+                      </template>
+
+                      <!-- 提交表单 -->
+                      <template x-if="gs.type === 'form'">
+                        <div class="flex items-center gap-2">
+                          <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 关联服务：</label>
+                          <select x-model="gs.formService" class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-600 outline-none focus:border-pri">
+                            <option value="">请选择本项目服务</option>
+                            <option>电话医生</option>
+                            <option>绿通服务</option>
+                            <option>通用服务工单</option>
+                            <option>OCR核保</option>
+                          </select>
+                        </div>
+                      </template>
+
+                      <!-- 跳转链接 -->
+                      <template x-if="gs.type === 'link'">
+                        <div class="flex items-center gap-2">
+                          <label class="text-sm text-gray-600 whitespace-nowrap"><span class="text-red-500">*</span> 跳转链接：</label>
+                          <input type="text" x-model="gs.linkUrl" placeholder="请输入跳转链接地址，如 https://..." class="flex-1 border border-gray-300 rounded px-2.5 py-1.5 text-sm outline-none focus:border-pri" />
+                        </div>
+                      </template>
+
+                      <!-- 服务介绍（富文本）— 跳转链接时隐藏 -->
+                      <div x-show="gs.type !== 'link'">
+                        <label class="text-sm text-gray-600 mb-1 block">服务介绍：</label>
+                        <div class="border border-gray-200 rounded overflow-hidden">
+                          <div class="flex items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1 cursor-pointer hover:text-gray-800">正文▾</span><span class="px-1 cursor-pointer hover:text-gray-800">❝</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800 font-bold">B</span><span class="px-1 cursor-pointer hover:text-gray-800 underline">U</span><span class="px-1 cursor-pointer hover:text-gray-800 italic">I</span><span class="px-1 cursor-pointer hover:text-gray-800">···▾</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800">A▾</span><span class="px-1 cursor-pointer hover:text-gray-800">🅰▾</span>
+                            <span class="text-gray-300 mx-0.5">|</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800">默认字号▾</span><span class="px-1 cursor-pointer hover:text-gray-800">默认字体▾</span><span class="px-1 cursor-pointer hover:text-gray-800">默认行高▾</span>
+                            <span class="text-gray-300 mx-0.5">|</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800">☰</span><span class="px-1 cursor-pointer hover:text-gray-800">☰</span><span class="px-1 cursor-pointer hover:text-gray-800">☑</span><span class="px-1 cursor-pointer hover:text-gray-800">≡▾</span><span class="px-1 cursor-pointer hover:text-gray-800">▦▾</span>
+                          </div>
+                          <div class="flex items-center gap-0.5 px-2 py-1 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1 cursor-pointer hover:text-gray-800">😊▾</span><span class="px-1 cursor-pointer hover:text-gray-800">🔗</span><span class="px-1 cursor-pointer hover:text-gray-800">🖼▾</span><span class="px-1 cursor-pointer hover:text-gray-800">📹▾</span><span class="px-1 cursor-pointer hover:text-gray-800">▦▾</span><span class="px-1 cursor-pointer hover:text-gray-800">⟨⟩</span><span class="px-1 cursor-pointer hover:text-gray-800">≡</span>
+                            <span class="text-gray-300 mx-0.5">|</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800">↩</span><span class="px-1 cursor-pointer hover:text-gray-800">↪</span>
+                            <span class="text-gray-300 mx-0.5">|</span>
+                            <span class="px-1 cursor-pointer hover:text-gray-800">⛶</span>
+                          </div>
+                          <div contenteditable="true" class="px-3 py-2 min-h-[100px] text-sm text-gray-700 outline-none" x-text="gs.intro || ''"></div>
+                        </div>
+                      </div>
+
+                      <!-- 服务时间说明（富文本）— 跳转链接时隐藏 -->
+                      <div x-show="gs.type !== 'link'">
+                        <label class="text-sm text-gray-600 mb-1 block">服务时间说明：</label>
+                        <div class="border border-gray-200 rounded overflow-hidden">
+                          <div class="flex items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1">正文▾</span><span class="px-1">❝</span><span class="px-1 font-bold">B</span><span class="px-1 underline">U</span><span class="px-1 italic">I</span><span class="px-1">···▾</span><span class="px-1">A▾</span><span class="px-1">🅰▾</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">默认字号▾</span><span class="px-1">默认字体▾</span><span class="px-1">默认行高▾</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">☰</span><span class="px-1">☰</span><span class="px-1">☑</span><span class="px-1">≡▾</span><span class="px-1">▦▾</span>
+                          </div>
+                          <div class="flex items-center gap-0.5 px-2 py-1 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1">😊▾</span><span class="px-1">🔗</span><span class="px-1">🖼▾</span><span class="px-1">📹▾</span><span class="px-1">▦▾</span><span class="px-1">⟨⟩</span><span class="px-1">≡</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">↩</span><span class="px-1">↪</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">⛶</span>
+                          </div>
+                          <div contenteditable="true" class="px-3 py-2 min-h-[100px] text-sm text-gray-700 outline-none" x-text="gs.timeDesc || '服务时间：8:00-20:00'"></div>
+                        </div>
+                      </div>
+
+                      <!-- 温馨提示（富文本）— 跳转链接时隐藏 -->
+                      <div x-show="gs.type !== 'link'">
+                        <label class="text-sm text-gray-600 mb-1 block">温馨提示：</label>
+                        <div class="border border-gray-200 rounded overflow-hidden">
+                          <div class="flex items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1">正文▾</span><span class="px-1">❝</span><span class="px-1 font-bold">B</span><span class="px-1 underline">U</span><span class="px-1 italic">I</span><span class="px-1">···▾</span><span class="px-1">A▾</span><span class="px-1">🅰▾</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">默认字号▾</span><span class="px-1">默认字体▾</span><span class="px-1">默认行高▾</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">☰</span><span class="px-1">☰</span><span class="px-1">☑</span><span class="px-1">≡▾</span><span class="px-1">▦▾</span>
+                          </div>
+                          <div class="flex items-center gap-0.5 px-2 py-1 border-b border-gray-200 bg-gray-50 flex-wrap text-xs text-gray-500">
+                            <span class="px-1">😊▾</span><span class="px-1">🔗</span><span class="px-1">🖼▾</span><span class="px-1">📹▾</span><span class="px-1">▦▾</span><span class="px-1">⟨⟩</span><span class="px-1">≡</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">↩</span><span class="px-1">↪</span><span class="text-gray-300 mx-0.5">|</span><span class="px-1">⛶</span>
+                          </div>
+                          <div contenteditable="true" class="px-3 py-2 min-h-[100px] text-sm text-gray-400 outline-none" placeholder="请输入温馨提示">请输入温馨提示</div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </template>
+
+                <!-- 添加通用服务按钮 -->
+                <div @click="generalServices.push({expanded:true, name:'通用服务'+(generalServices.length+1), type:'phone', phone:'', formService:'', intro:'通过在线图文方式为客户提供医学咨询和建议，由全科医生为客户提供日常健康指导建议（不包含开处方、开药）。', timeDesc:'服务时间：8:00-20:00', tip:''})"
+                     class="border border-dashed border-pri rounded-b mt-0 px-4 py-2.5 flex items-center justify-center gap-1 text-pri text-xs cursor-pointer hover:bg-pri-light transition">
+                  + 添加通用服务
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div class="flex items-center justify-end gap-3 mt-6">
+              <button @click="view='list'" class="bg-white text-gray-600 border border-gray-300 px-5 py-1.5 rounded text-sm hover:text-pri hover:border-pri">关闭</button>
+              <button @click="view='products'" class="bg-pri text-white px-5 py-1.5 rounded text-sm hover:bg-pri-dark">上一步</button>
+              <button @click="view='list'" class="bg-pri text-white px-5 py-1.5 rounded text-sm hover:bg-pri-dark">提交</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+    </main>
+  </div>
+
+  <!-- 功能注释 - 可拖拽弹窗（移入x-data作用域内） -->
+  <div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+    <div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;">
+      <span style="font-size:14px;font-weight:600;color:#333;">功能注释</span>
+      <span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span>
+    </div>
+    <!-- 项目列表视图 -->
+    <div x-show="view === 'list'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明（项目列表）<br>❶ 项目列表与现有线上逻辑一致，不重复赘述
+    </div>
+    <!-- 基本信息视图 -->
+    <div x-show="view === 'basic'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明（基本信息）<br>❶ 服务号码类型新增「无」选项：不配置号码<br>❷ 鉴权方式新增「无」选项：不验证身份<br>❸ 会员备案方式新增「不需要备案」选项：选择后备案字段变为非必填
+    </div>
+    <!-- 产品配置视图 -->
+    <div x-show="view === 'products'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明（产品配置）<br>❶ 一个项目可关联多个产品，不同产品提供不同服务组合和权益额度
+    </div>
+    <!-- 前端配置视图 -->
+    <div x-show="view === 'frontend'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明（前端配置）<br>❶ 是否开启激活码验证页面：开启后H5端显示激活码绑定入口<br>❷ 短信验证与姓名认证：开启后H5端对应开启认证校验<br>❸ 健康资讯：勾选则H5端显示文章入口，不勾选则不显示<br>❹ 体检报告解读：可配置图标图片、服务方式（拨打电话/添加微信/无人工）、每天限制提交次数、服务介绍（富文本）<br>❺ 通用服务：可添加多个实例，每个实例独立配置图标图片、服务方式（拨打电话/添加微信/提交表单/跳转链接）及对应参数；选择跳转链接时隐藏服务介绍/时间说明/温馨提示
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function projectApp() {
+  return {
+    view: 'list', // 'list' | 'basic' | 'products' | 'frontend'
+    searchName: '',
+    showAddProduct: false,
+    ocrEnabled: true,
+    h5Enabled: true,
+    generalServices: [
+      { expanded: true, name: '通用服务', type: 'phone', phone: '400-800-1234', formService: '', intro: '通过在线图文方式为客户提供医学咨询和建议，由全科医生为客户提供日常健康指导建议（不包含开处方、开药）。', timeDesc: '服务时间：8:00-20:00', tip: '' }
+    ],
+    projects: [
+      { id: 'PJ20260001', name: '平安健康险A-2026', partner: '平安保险', period: '2026-01-01 ~ 2026-12-31', status: '启用' },
+      { id: 'PJ20260002', name: '太平洋重疾险B-2026', partner: '太平洋保险', period: '2026-03-01 ~ 2027-02-28', status: '启用' },
+      { id: 'PJ20260003', name: '中国人寿综合险C', partner: '中国人寿', period: '2025-06-01 ~ 2026-05-31', status: '停用' },
+    ],
+    projectProducts: [
+      { id: 'P20260001', name: '平安健康险A-基础版', serviceType: '会员服务', services: '电话医生、绿通服务' },
+      { id: 'P20260003', name: '平安健康险A-核保版', serviceType: '项目服务', services: 'OCR核保' },
+    ],
+    availableProducts: [
+      { id: 'P20260002', name: '太平洋重疾险B-尊享版', serviceType: '会员服务', services: '电话医生、绿通服务、救援服务' },
+      { id: 'P20260004', name: '中国人寿综合险-标准版', serviceType: '会员服务', services: '电话医生、绿通服务' },
+      { id: 'P20260005', name: '平安核保专项版', serviceType: '项目服务', services: 'OCR核保' },
+    ],
+    openDetail(row) { this.view = 'basic'; }
+  }
+}
+</script>
+
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+  <span style="color:#fff;font-size:12px;">功能注释</span>
+</div>
+<script>(function(){var modal=document.getElementById('noteModal');var header=document.getElementById('noteModalHeader');if(!modal||!header)return;var offsetX=0,offsetY=0,isDragging=false;header.addEventListener('mousedown',function(e){isDragging=true;if(modal.style.transform){var rect=modal.getBoundingClientRect();modal.style.top=rect.top+'px';modal.style.left=rect.left+'px';modal.style.transform='none';}offsetX=e.clientX-modal.getBoundingClientRect().left;offsetY=e.clientY-modal.getBoundingClientRect().top;e.preventDefault();});document.addEventListener('mousemove',function(e){if(!isDragging)return;modal.style.left=(e.clientX-offsetX)+'px';modal.style.top=(e.clientY-offsetY)+'px';});document.addEventListener('mouseup',function(){isDragging=false;});})();</script>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fzsoft.wec.module.assessment.caide.mapper.CaideAssessmentMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fzsoft.wec.module.assessment.caide.entity.CaideAssessment">
+        <id column="id" property="id"/>
+        <result column="assessment_no" property="assessmentNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="risk_level" property="riskLevel"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, assessment_no, user_id, total_score, risk_level, submit_time, create_time
+    </sql>
+
+    <!-- 插入评测主记录 -->
+    <insert id="insertAssessment" parameterType="com.fzsoft.wec.module.assessment.caide.entity.CaideAssessment"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO caide_assessment (assessment_no, user_id, total_score, risk_level, submit_time, create_time)
+        VALUES (#{assessmentNo}, #{userId}, #{totalScore}, #{riskLevel}, #{submitTime}, #{createTime})
+    </insert>
+
+    <!-- 根据评测编号查询 -->
+    <select id="selectByAssessmentNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM caide_assessment
+        WHERE assessment_no = #{assessmentNo}
+    </select>
+
+    <!-- 根据用户ID分页查询（按提交时间倒序） -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM caide_assessment
+        WHERE user_id = #{userId}
+        ORDER BY submit_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计用户评测记录总数 -->
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM caide_assessment
+        WHERE user_id = #{userId}
+    </select>
+
+</mapper>

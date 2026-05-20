@@ -1,0 +1,505 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>核保审核 - 待审核列表 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'pri': '#00897B',
+            'pri-dark': '#00695C',
+            'pri-light': '#e0f2f1',
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-size: 13px; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-gray-100">
+
+<div x-data="listApp()" x-cloak class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ========== 顶部导航栏 40px ========== -->
+  <header class="h-10 bg-pri flex items-center px-4 flex-shrink-0 z-50" style="min-height:40px;max-height:40px;">
+    <!-- 左侧 Logo -->
+    <div class="flex items-center gap-1.5 mr-6">
+      <span class="text-white text-base">💎</span>
+      <span class="text-white font-medium" style="font-size:15px;">睿聆智能云</span>
+    </div>
+    <!-- 中间 Tab -->
+    <nav class="flex items-center gap-0.5 h-full">
+      <a href="01-pending-list-daiban.html" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium">
+        <span>🏠</span> 客服工作台
+      </a>
+      <a href="04-service-management-fuwu.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>📋</span> 业务工作台
+      </a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>⚙️</span> 系统配置台
+      </a>
+    </nav>
+    <!-- 右侧 -->
+    <div class="ml-auto flex items-center gap-3">
+      <div class="relative">
+        <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none focus:bg-white/25" />
+      </div>
+      <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs text-white">👤</div>
+      <span class="text-white/70 text-xs cursor-pointer hover:text-white">⋯</span>
+    </div>
+  </header>
+
+  <!-- ========== 内容区顶部 Tab 栏 36px ========== -->
+  <div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px;">
+    <!-- 返回箭头 -->
+    <span class="text-gray-400 text-xs cursor-pointer hover:text-gray-600 px-1.5 mr-1">&lt;</span>
+    <!-- Tab 页签 -->
+    <div class="flex items-center gap-0.5 h-full overflow-x-auto">
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">
+        待办事项 <span class="text-gray-300 hover:text-gray-500 ml-0.5">×</span>
+      </span>
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">
+        数据工单 <span class="text-gray-300 hover:text-gray-500 ml-0.5">×</span>
+      </span>
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px;">
+        核保审核 <span class="text-gray-300 hover:text-pri ml-0.5">×</span>
+      </span>
+      <a href="06-project-management-xiangmu.html" class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">
+        项目管理 <span class="text-gray-300 hover:text-gray-500 ml-0.5">×</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ========== 主体区域 ========== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ========== 左侧菜单 160px ========== -->
+    <aside class="bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0" style="width:160px;">
+      <nav class="py-1">
+        <!-- 待办事项（一级菜单，无二级导航） -->
+        <a href="#" @click.prevent="activeMenu = '待办事项'; listTab = 'pending'"
+           :class="activeMenu === '待办事项'
+             ? 'bg-pri-light text-pri font-medium border-l-pri'
+             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent'"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] transition-colors">
+          <span>📋</span><span>待办事项</span>
+        </a>
+        <a href="#" @click.prevent="activeMenu = 'OCR核保工单'; listTab = 'all'"
+           :class="activeMenu === 'OCR核保工单'
+             ? 'bg-pri-light text-pri font-medium border-l-pri'
+             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent'"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] transition-colors">
+          <span>📑</span><span>OCR核保工单</span>
+        </a>
+        <a href="09-general-order-tongyong.html"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>📝</span><span>通用服务工单</span>
+        </a>
+        <a href="13-service-request-qingqiu.html"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>📨</span><span>服务请求管理</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ========== 中间竖向菜单列（仅待办事项视图显示） ========== -->
+    <div x-show="listTab === 'pending'" class="bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0" style="width:160px;">
+      <nav class="py-2">
+        <template x-for="item in subMenuItems" :key="item">
+          <a href="#" @click.prevent="activeSubMenu = item"
+             :class="activeSubMenu === item
+               ? 'bg-pri-light text-pri font-medium'
+               : 'text-gray-600 hover:bg-gray-50 hover:text-gray-700'"
+             class="block px-4 py-3 text-sm transition-colors">
+            <span x-text="item"></span>
+          </a>
+        </template>
+      </nav>
+    </div>
+
+    <!-- ========== 右侧内容区 ========== -->
+    <main class="flex-1 overflow-y-auto bg-white p-4">
+
+      <!-- ===== 筛选条件区（待办事项） ===== -->
+      <template x-if="listTab === 'pending' && activeSubMenu !== '今日需联系工单'">
+        <div class="flex items-center gap-3 mb-3 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <label class="text-sm text-gray-500 whitespace-nowrap">关键词：</label>
+            <input type="text" placeholder="请输入工单名称、电话、证件号码等" class="w-64 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+          </div>
+          <button class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark transition">🔍 查询</button>
+          <button class="bg-white text-gray-600 border border-gray-300 px-4 py-1 rounded text-sm hover:text-pri hover:border-pri transition">🔄 重置</button>
+        </div>
+      </template>
+
+      <!-- ===== 今日需联系工单视图 ===== -->
+      <template x-if="listTab === 'pending' && activeSubMenu === '今日需联系工单'">
+        <div>
+          <div class="flex items-center gap-3 mb-3 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">关键词：</label>
+              <input type="text" placeholder="请输入工单名称、电话、证件号码等" class="w-64 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+            </div>
+            <button class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark transition">🔍 查询</button>
+            <button class="bg-white text-gray-600 border border-gray-300 px-4 py-1 rounded text-sm hover:text-pri hover:border-pri transition">🔄 重置</button>
+          </div>
+
+          <!-- 服务类型 Tab -->
+          <div class="flex border-b border-gray-200 mb-3">
+            <template x-for="tab in contactTabs" :key="tab">
+              <span @click="activeContactTab = tab"
+                    :class="activeContactTab === tab ? 'text-pri border-b-2 border-pri font-medium' : 'text-gray-500 hover:text-gray-700'"
+                    class="px-4 py-2 text-xs cursor-pointer -mb-px" x-text="tab"></span>
+            </template>
+          </div>
+
+          <!-- 表头区：救援费用报销 / 电话医生 / 通用服务 共用 -->
+          <div class="border border-gray-200 rounded overflow-hidden">
+            <table class="w-full" style="border-collapse:collapse;">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单ID</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务名称</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">会员姓名</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">会员电话</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">创建时间</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">中文地址</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">项目</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单状态</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">创建人</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">负责人</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">下次联系时间</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-if="getContactList().length === 0">
+                  <tr>
+                    <td colspan="12" class="px-3 py-12 text-center">
+                      <div class="text-gray-300 text-3xl mb-2">📭</div>
+                      <div class="text-xs text-gray-400">暂无数据</div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-for="(row, idx) in getContactList()" :key="row.id">
+                  <tr class="hover:bg-gray-50 transition-colors" :class="idx < getContactList().length - 1 ? 'border-b border-gray-100' : ''">
+                    <td class="px-3 py-2.5 text-xs text-pri cursor-pointer hover:underline" x-text="row.id"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.serviceName || '—'"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.name"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.phone"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap" x-text="row.createTime"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500" x-text="row.address"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.project"></td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-block px-2 py-0.5 rounded text-xs border" :class="row.statusClass" x-text="row.status"></span>
+                    </td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.creator"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.owner"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap" x-text="row.nextContact"></td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <span class="text-pri text-xs cursor-pointer hover:underline" onclick="window.location.href='10-general-order-detail-gongdan.html'">处理</span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== 筛选条件区（OCR核保工单） ===== -->
+      <template x-if="listTab === 'all'">
+        <div>
+          <div class="text-sm font-medium text-gray-800 mb-3">OCR核保工单</div>
+          <div class="flex items-center gap-3 mb-3 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">所属项目：</label>
+              <select class="w-48 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+                <option value="">全部</option>
+                <option>平安健康险A</option>
+                <option>太平洋重疾险B</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">当前状态：</label>
+              <select class="w-40 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+                <option value="">全部</option>
+                <option>OCR识别中</option>
+                <option>OCR识别成功</option>
+                <option>人工审核</option>
+                <option>人工审核完成</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">审核人：</label>
+              <select class="w-32 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+                <option value="">全部</option>
+                <option>张客服</option>
+                <option>李客服</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">终审状态：</label>
+              <select class="w-36 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+                <option value="">全部</option>
+                <option>终审中</option>
+                <option>终审通过</option>
+                <option>终审拒绝</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-sm text-gray-500 whitespace-nowrap">提交时间：</label>
+              <input type="date" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+              <span class="text-gray-400 text-xs">至</span>
+              <input type="date" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+            </div>
+            <button class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark transition">查询</button>
+            <button class="bg-white text-gray-600 border border-gray-300 px-4 py-1 rounded text-sm hover:text-pri hover:border-pri transition">重置</button>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== 数据表格（待办事项 - 待核保列表） ===== -->
+      <template x-if="listTab === 'pending' && activeSubMenu !== '今日需联系工单'">
+        <div>
+          <div class="border border-gray-200 rounded overflow-hidden">
+            <table class="w-full" style="border-collapse:collapse;">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单编号</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务名称</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">会员姓名</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">会员电话</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">创建时间</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">所属项目</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单状态</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">负责人</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(row, idx) in pendingList" :key="row.id">
+                  <tr class="hover:bg-gray-50 transition-colors" :class="idx < pendingList.length - 1 ? 'border-b border-gray-100' : ''">
+                    <td class="px-3 py-2.5">
+                      <a href="02-detail-xiangqing.html" class="text-pri text-xs hover:underline" x-text="row.id"></a>
+                    </td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700">中意OCR识别</td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.name"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.phone"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap" x-text="row.createTime"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.project"></td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-block px-2 py-0.5 rounded text-xs border" :class="row.statusClass" x-text="row.status"></span>
+                    </td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.owner"></td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <a href="02-detail-xiangqing.html" class="text-pri text-xs cursor-pointer hover:underline">审核</a>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 分页 -->
+          <div class="flex items-center justify-end gap-2 mt-3 text-xs text-gray-500">
+            <span>共 <strong class="text-gray-700" x-text="pendingList.length"></strong> 条</span>
+            <div class="flex items-center gap-1">
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">&lt;</span>
+              <span class="w-6 h-6 border border-pri bg-pri text-white rounded flex items-center justify-center cursor-pointer">1</span>
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">2</span>
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">&gt;</span>
+            </div>
+            <select class="border border-gray-300 rounded px-1.5 py-0.5 text-xs outline-none">
+              <option>10 条/页</option>
+              <option>20 条/页</option>
+              <option>50 条/页</option>
+            </select>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== 数据表格（OCR核保工单 9列） ===== -->
+      <template x-if="listTab === 'all'">
+        <div>
+          <div class="border border-gray-200 rounded overflow-hidden">
+            <table class="w-full" style="border-collapse:collapse;">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="w-8 px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单ID</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务名称</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">姓名</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">创建时间</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">项目</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">工单状态</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">创建人</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">负责人</th>
+                  <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(row, idx) in allList" :key="row.id">
+                  <tr class="hover:bg-gray-50 transition-colors" :class="idx < allList.length - 1 ? 'border-b border-gray-100' : ''">
+                    <td class="px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></td>
+                    <td class="px-3 py-2.5">
+                      <a href="02-detail-xiangqing.html" class="text-pri text-xs hover:underline" x-text="row.id"></a>
+                    </td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700">中意OCR识别</td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.name"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap" x-text="row.submitTime"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.project"></td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-block px-2 py-0.5 rounded text-xs border" :class="row.statusClass" x-text="row.status"></span>
+                    </td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.reviewer || '—'"></td>
+                    <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.reviewer || '—'"></td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <a href="02-detail-xiangqing.html" class="text-pri text-xs cursor-pointer hover:underline mr-2">编辑</a>
+                      <span class="text-red-500 text-xs cursor-pointer hover:underline">删除</span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 分页 -->
+          <div class="flex items-center justify-end gap-2 mt-3 text-xs text-gray-500">
+            <span>共 <strong class="text-gray-700" x-text="allList.length"></strong> 条</span>
+            <div class="flex items-center gap-1">
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">&lt;</span>
+              <span class="w-6 h-6 border border-pri bg-pri text-white rounded flex items-center justify-center cursor-pointer">1</span>
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">2</span>
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">3</span>
+              <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-pointer hover:text-pri hover:border-pri">&gt;</span>
+            </div>
+            <select class="border border-gray-300 rounded px-1.5 py-0.5 text-xs outline-none">
+              <option>10 条/页</option>
+              <option>20 条/页</option>
+              <option>50 条/页</option>
+            </select>
+          </div>
+        </div>
+      </template>
+
+    </main>
+  </div>
+
+  <!-- 功能注释 - 可拖拽弹窗 -->
+  <div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+    <div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;">
+      <span style="font-size:14px;font-weight:600;color:#333;">功能注释</span>
+      <span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span>
+    </div>
+    <div style="margin-bottom:10px;padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明<br>❶ 客服工作台首页，左侧一级菜单切换「待办事项」和「OCR核保工单」两个主视图<br>❷ 待办事项下设5个二级子菜单（今日需联系工单/协助呼叫救护车/救援指导/电话医生服务/OCR核保），今日需联系工单新增「通用服务」Tab入口<br>❸ OCR核保工单为全量工单列表视图，支持按项目、状态、审核人、终审状态、时间范围多维筛选；所有列表统一新增「服务名称」字段
+    </div>
+    <div style="margin-bottom:10px;padding:8px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;font-size:12px;color:#1e40af;line-height:1.8;">
+      🔗 交互说明<br>❶ 「今日需联系工单」通过服务类型Tab（救援/救援费用报销/电话医生/通用服务）切换列表数据，点击【处理】→ 10-general-order-detail-gongdan.html<br>❷ 待办事项其他子菜单点击工单编号或【审核】→ 02-detail-xiangqing.html<br>❸ OCR核保工单列表支持全选checkbox，点击工单ID或【编辑】→ 02-detail-xiangqing.html，【删除】需二次确认
+    </div>
+    <div style="padding:8px;background:#fef3c7;border:1px solid #fbbf24;border-radius:6px;font-size:12px;color:#92400e;line-height:1.8;">
+      ⚠️ 逻辑说明<br>❶ 工单状态枚举：OCR识别中→OCR识别成功→人工审核→人工审核完成；终审状态：终审中/终审通过/终审拒绝（保险公司回传）<br>❷ 二级子菜单仅在「待办事项」激活时显示，待办列表仅显示分配给当前客服的工单<br>❸ 「下次联系时间」为空表示无需再次联系；所有服务类型列表均包含「服务名称」字段用于区分同类型下的不同服务项目
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== Alpine.js 状态 ========== -->
+<script>
+function listApp() {
+  return {
+    listTab: 'pending', // 'pending' | 'all'
+    activeMenu: '待办事项',
+    activeSubMenu: '今日需联系工单',
+    subMenuItems: ['今日需联系工单', '协助呼叫救护车', '救援指导', '电话医生服务', 'OCR核保'],
+
+    contactTabs: ['救援', '救援费用报销', '电话医生', '通用服务'],
+    activeContactTab: '通用服务',
+    contactListData: {
+      '救援': [
+        { id: 'JY20260428001', serviceName: '院前急救', name: '王志强', phone: '138****2211', createTime: '2026-04-28 09:15', address: '北京市朝阳区建国路88号', project: '平安健康险A', status: '处理中', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', creator: '系统', owner: '张客服', nextContact: '2026-04-28 14:00' },
+        { id: 'JY20260428002', serviceName: '院前急救', name: '李明华', phone: '139****3344', createTime: '2026-04-28 10:30', address: '上海市浦东新区陆家嘴环路', project: '太平洋重疾险B', status: '待处理', statusClass: 'bg-blue-50 text-blue-500 border-blue-200', creator: '系统', owner: '李客服', nextContact: '2026-04-28 15:00' },
+      ],
+      '救援费用报销': [
+        { id: 'BX20260427001', serviceName: '院前费用报销', name: '赵丽娜', phone: '137****5566', createTime: '2026-04-27 14:20', address: '广州市天河区体育西路', project: '平安健康险A', status: '审核中', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', creator: '赵丽娜', owner: '张客服', nextContact: '2026-04-28 10:00' },
+      ],
+      '电话医生': [
+        { id: 'DH20260428001', serviceName: '儿童心理医生', name: '孙伟', phone: '136****7788', createTime: '2026-04-28 08:00', address: '深圳市南山区科技园', project: '太平洋重疾险B', status: '待回访', statusClass: 'bg-blue-50 text-blue-500 border-blue-200', creator: '系统', owner: '李客服', nextContact: '2026-04-28 11:00' },
+        { id: 'DH20260428002', serviceName: '儿童心理医生', name: '周小红', phone: '135****9900', createTime: '2026-04-28 09:45', address: '成都市武侯区天府大道', project: '平安健康险A', status: '已完成', statusClass: 'bg-green-50 text-green-600 border-green-200', creator: '系统', owner: '张客服', nextContact: '' },
+      ],
+      '通用服务': [
+        { id: 'TY20260428001', serviceName: '通用服务', name: '陈志远', phone: '133****1122', createTime: '2026-04-28 09:30', address: '杭州市西湖区文三路', project: '平安健康险A', status: '处理中', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', creator: '张客服', owner: '张客服', nextContact: '2026-04-28 16:00' },
+        { id: 'TY20260428002', serviceName: '通用服务', name: '刘芳', phone: '131****3344', createTime: '2026-04-28 10:15', address: '武汉市洪山区光谷大道', project: '太平洋重疾险B', status: '待处理', statusClass: 'bg-blue-50 text-blue-500 border-blue-200', creator: '系统', owner: '李客服', nextContact: '2026-04-28 14:30' },
+        { id: 'TY20260427003', serviceName: '通用服务', name: '黄建国', phone: '130****5566', createTime: '2026-04-27 16:40', address: '南京市鼓楼区中山北路', project: '平安健康险A', status: '已完成', statusClass: 'bg-green-50 text-green-600 border-green-200', creator: '李客服', owner: '张客服', nextContact: '' },
+      ],
+    },
+    getContactList() { return this.contactListData[this.activeContactTab] || []; },
+
+    menuItems: [],
+
+    pendingList: [
+      { id: 'HB2026041400023', name: '张**', phone: '138****1234', createTime: '2026-04-14 10:30', project: '平安健康险A', status: '人工审核', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', owner: '张客服' },
+      { id: 'HB2026041400024', name: '李**', phone: '139****5678', createTime: '2026-04-14 11:05', project: '太平洋重疾险B', status: '人工审核', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', owner: '李客服' },
+      { id: 'HB2026041400025', name: '王**', phone: '137****9012', createTime: '2026-04-14 11:42', project: '平安健康险A', status: 'OCR识别中', statusClass: 'bg-blue-50 text-blue-500 border-blue-200', owner: '张客服' },
+      { id: 'HB2026041400026', name: '赵**', phone: '136****3456', createTime: '2026-04-14 13:20', project: '平安健康险A', status: 'OCR识别成功', statusClass: 'bg-green-50 text-green-600 border-green-200', owner: '张客服' },
+      { id: 'HB2026041400027', name: '孙**', phone: '135****7890', createTime: '2026-04-14 14:10', project: '太平洋重疾险B', status: '人工审核完成', statusClass: 'bg-teal-50 text-teal-600 border-teal-200', owner: '李客服' },
+      { id: 'HB2026041400028', name: '周**', phone: '133****2345', createTime: '2026-04-14 15:00', project: '平安健康险A', status: '人工审核', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', owner: '张客服' },
+    ],
+
+    allList: [
+      { id: 'HB2026041400023', name: '张三', project: '平安健康险A', submitTime: '2026-04-14 10:30', status: '人工审核', statusClass: 'bg-orange-50 text-orange-500 border-orange-200', reviewer: '张客服', finalStatus: '' },
+      { id: 'HB2026041400020', name: '陈志远', project: '太平洋重疾险B', submitTime: '2026-04-13 09:15', status: '人工审核完成', statusClass: 'bg-teal-50 text-teal-600 border-teal-200', reviewer: '李客服', finalStatus: '终审中' },
+      { id: 'HB2026041400018', name: '刘芳', project: '平安健康险A', submitTime: '2026-04-12 14:30', status: 'OCR识别成功', statusClass: 'bg-green-50 text-green-600 border-green-200', reviewer: '张客服', finalStatus: '终审通过' },
+      { id: 'HB2026041400015', name: '孙伟', project: '平安健康险A', submitTime: '2026-04-11 10:00', status: 'OCR识别中', statusClass: 'bg-blue-50 text-blue-500 border-blue-200', reviewer: '', finalStatus: '' },
+    ],
+  }
+}
+</script>
+
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+  <span style="color:#fff;font-size:12px;">功能注释</span>
+</div>
+
+<!-- 功能注释 - 拖拽脚本 -->
+<script>
+(function(){
+  var modal = document.getElementById('noteModal');
+  var header = document.getElementById('noteModalHeader');
+  var offsetX = 0, offsetY = 0, isDragging = false;
+  header.addEventListener('mousedown', function(e){
+    isDragging = true;
+    if(modal.style.transform){
+      var rect = modal.getBoundingClientRect();
+      modal.style.top = rect.top + 'px';
+      modal.style.left = rect.left + 'px';
+      modal.style.transform = 'none';
+    }
+    offsetX = e.clientX - modal.getBoundingClientRect().left;
+    offsetY = e.clientY - modal.getBoundingClientRect().top;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!isDragging) return;
+    modal.style.left = (e.clientX - offsetX) + 'px';
+    modal.style.top = (e.clientY - offsetY) + 'px';
+  });
+  document.addEventListener('mouseup', function(){
+    isDragging = false;
+  });
+})();
+</script>
+
+</body>
+</html>
+
+

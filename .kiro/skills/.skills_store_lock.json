@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "find-skills": {
+      "name": "Find Skills",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=find-skills",
+      "source": "skillhub",
+      "version": "0.1.0"
+    },
+    "prd-workflow": {
+      "name": "Prd Workflow",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=prd-workflow",
+      "source": "skillhub",
+      "version": "5.1.0"
+    },
+    "prd-reviewer": {
+      "name": "Prd Reviewer",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=prd-reviewer",
+      "source": "skillhub",
+      "version": "1.0.2"
+    },
+    "add-educational-comments": {
+      "name": "add-educational-comments",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=add-educational-comments",
+      "source": "skillhub",
+      "version": "1.0.0"
+    }
+  }
+}

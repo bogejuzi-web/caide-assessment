@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fzsoft.wec.module.assessment.caide.mapper.CaideAssessmentAnswerMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fzsoft.wec.module.assessment.caide.entity.CaideAssessmentAnswer">
+        <id column="id" property="id"/>
+        <result column="assessment_id" property="assessmentId"/>
+        <result column="question_index" property="questionIndex"/>
+        <result column="option_index" property="optionIndex"/>
+        <result column="option_text" property="optionText"/>
+        <result column="score" property="score"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, assessment_id, question_index, option_index, option_text, score
+    </sql>
+
+    <!-- 批量插入答案明细 -->
+    <insert id="batchInsertAnswers" parameterType="java.util.List">
+        INSERT INTO caide_assessment_answer (assessment_id, question_index, option_index, option_text, score)
+        VALUES
+        <foreach collection="answers" item="answer" separator=",">
+            (#{answer.assessmentId}, #{answer.questionIndex}, #{answer.optionIndex}, #{answer.optionText}, #{answer.score})
+        </foreach>
+    </insert>
+
+    <!-- 根据评测记录ID查询所有答案明细 -->
+    <select id="selectByAssessmentId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM caide_assessment_answer
+        WHERE assessment_id = #{assessmentId}
+        ORDER BY question_index ASC
+    </select>
+
+</mapper>

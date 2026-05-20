@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>解读历史 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={theme:{extend:{colors:{'pri':'#00897B','pri-dark':'#00695C','pri-light':'#e0f2f1'}}}}</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body{font-size:14px;background:#f5f5f5}[x-cloak]{display:none!important}</style>
+</head>
+<body class="m-0 p-0">
+<div x-data x-cloak class="max-w-[375px] mx-auto bg-gray-50 min-h-screen flex flex-col relative" style="box-shadow:0 0 20px rgba(0,0,0,0.08);">
+  <header class="bg-white flex items-center px-4 flex-shrink-0 relative border-b border-gray-100" style="height:44px;min-height:44px;">
+    <span class="text-gray-700 text-lg cursor-pointer absolute left-3" onclick="history.back()">←</span>
+    <span class="text-gray-800 font-medium text-base mx-auto">解读历史</span>
+  </header>
+  <div class="flex-1 overflow-y-auto">
+    <div class="px-4 pt-4 space-y-3 pb-6">
+      <a href="04-report-result-jiedu.html" class="block bg-white rounded-xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-50 text-indigo-600 border border-indigo-200">血常规</span>
+          <span class="text-xs text-gray-400">2026-04-28</span>
+        </div>
+        <p class="text-sm text-gray-700">基本正常，2项偏高</p>
+      </a>
+      <a href="04-report-result-jiedu.html" class="block bg-white rounded-xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-purple-50 text-purple-600 border border-purple-200">生化全套</span>
+          <span class="text-xs text-gray-400">2026-04-25</span>
+        </div>
+        <p class="text-sm text-gray-700">血脂偏高</p>
+      </a>
+      <a href="04-report-result-jiedu.html" class="block bg-white rounded-xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-green-50 text-green-600 border border-green-200">甲状腺功能</span>
+          <span class="text-xs text-gray-400">2026-04-20</span>
+        </div>
+        <p class="text-sm text-gray-700">各项指标正常</p>
+      </a>
+      <a href="04-report-result-jiedu.html" class="block bg-white rounded-xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-orange-50 text-orange-600 border border-orange-200">肝功能</span>
+          <span class="text-xs text-gray-400">2026-04-15</span>
+        </div>
+        <p class="text-sm text-gray-700">转氨酶轻度升高</p>
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+
+
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:20px;bottom:20px;z-index:9998;width:50px;height:50px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);"><span style="color:#fff;font-size:11px;">功能注释</span></div>
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:320px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+<div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;"><span style="font-size:14px;font-weight:600;color:#333;">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span></div>
+<div style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">📌 需求说明<br>❶ 导航：点击任一历史记录卡片 → 04-report-result-jiedu.html（查看该次解读详情）<br>❷ 列表按提交时间倒序排列，展示报告类型标签+日期+一句话摘要<br>❸ 数据来源：后端按当前会员ID查询所有已完成的AI解读记录</div>
+</div>
+<script>(function(){var m=document.getElementById('noteModal'),h=document.getElementById('noteModalHeader'),ox=0,oy=0,d=false;h.addEventListener('mousedown',function(e){d=true;if(m.style.transform){var r=m.getBoundingClientRect();m.style.top=r.top+'px';m.style.left=r.left+'px';m.style.transform='none'}ox=e.clientX-m.getBoundingClientRect().left;oy=e.clientY-m.getBoundingClientRect().top;e.preventDefault()});document.addEventListener('mousemove',function(e){if(!d)return;m.style.left=(e.clientX-ox)+'px';m.style.top=(e.clientY-oy)+'px'});document.addEventListener('mouseup',function(){d=false})})()</script>

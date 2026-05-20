@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>文章详情 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={theme:{extend:{colors:{'pri':'#00897B','pri-dark':'#00695C','pri-light':'#e0f2f1'}}}}</script>
+  <style>body{font-size:14px;background:#fff}</style>
+</head>
+<body class="m-0 p-0">
+<div class="max-w-[375px] mx-auto bg-white min-h-screen flex flex-col relative" style="box-shadow:0 0 20px rgba(0,0,0,0.08);">
+  <header class="bg-white flex items-center px-4 flex-shrink-0 relative border-b border-gray-100" style="height:44px;min-height:44px;">
+    <span class="text-gray-700 text-lg cursor-pointer absolute left-3" onclick="history.back()">←</span>
+    <span class="text-gray-800 font-medium text-base mx-auto">文章详情</span>
+  </header>
+  <div class="flex-1 overflow-y-auto">
+    <!-- 头图 -->
+    <div class="h-48 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-5xl text-blue-300">🩺</div>
+    <!-- 文章内容 -->
+    <div class="px-4 py-4">
+      <h1 class="text-lg font-bold text-gray-800 mb-2">高血压患者日常饮食注意事项</h1>
+      <div class="flex items-center gap-3 text-xs text-gray-400 mb-4">
+        <span>健康科普</span>
+        <span>2026-04-25</span>
+        <span>阅读 356</span>
+      </div>
+      <div class="text-sm text-gray-700 leading-relaxed space-y-3">
+        <p>高血压是一种常见的慢性疾病，合理的饮食管理对控制血压至关重要。以下是高血压患者在日常饮食中需要注意的几个方面：</p>
+        <h3 class="font-bold text-gray-800">1. 控制钠盐摄入</h3>
+        <p>每日食盐摄入量应控制在 6 克以下。减少腌制食品、加工食品的摄入，烹饪时可使用低钠盐替代普通食盐。</p>
+        <h3 class="font-bold text-gray-800">2. 增加钾的摄入</h3>
+        <p>多食用富含钾的食物，如香蕉、橙子、土豆、菠菜等。钾有助于平衡体内钠的水平，帮助降低血压。</p>
+        <h3 class="font-bold text-gray-800">3. 限制脂肪摄入</h3>
+        <p>减少饱和脂肪和反式脂肪的摄入，选择橄榄油、鱼油等健康脂肪来源。每周至少食用两次深海鱼类。</p>
+        <h3 class="font-bold text-gray-800">4. 适量饮水</h3>
+        <p>每天保证 1500-2000ml 的饮水量，避免过量饮用含咖啡因的饮品。</p>
+        <div class="bg-green-50 border border-green-200 rounded-lg p-3 mt-4">
+          <p class="text-xs text-green-700">💡 温馨提示：以上建议仅供参考，具体饮食方案请遵医嘱，结合个人实际情况调整。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:20px;bottom:20px;z-index:9998;width:50px;height:50px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);"><span style="color:#fff;font-size:11px;">功能注释</span></div>
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:320px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+<div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;"><span style="font-size:14px;font-weight:600;color:#333;">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span></div>
+<div style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">📌 需求说明<br>❶ 
+</div>
+<script>(function(){var m=document.getElementById('noteModal'),h=document.getElementById('noteModalHeader'),ox=0,oy=0,d=false;h.addEventListener('mousedown',function(e){d=true;if(m.style.transform){var r=m.getBoundingClientRect();m.style.top=r.top+'px';m.style.left=r.left+'px';m.style.transform='none'}ox=e.clientX-m.getBoundingClientRect().left;oy=e.clientY-m.getBoundingClientRect().top;e.preventDefault()});document.addEventListener('mousemove',function(e){if(!d)return;m.style.left=(e.clientX-ox)+'px';m.style.top=(e.clientY-oy)+'px'});document.addEventListener('mouseup',function(){d=false})})()</script>
+</body>
+</html>

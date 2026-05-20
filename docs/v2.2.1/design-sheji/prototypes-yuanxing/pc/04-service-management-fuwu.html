@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服务管理 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'pri': '#00897B',
+            'pri-dark': '#00695C',
+            'pri-light': '#e0f2f1',
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-size: 13px; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-gray-100">
+
+<div x-data="serviceApp()" x-cloak class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ========== 顶部导航栏 40px ========== -->
+  <header class="h-10 bg-pri flex items-center px-4 flex-shrink-0 z-50" style="min-height:40px;max-height:40px;">
+    <div class="flex items-center gap-1.5 mr-6">
+      <span class="text-white text-base">💎</span>
+      <span class="text-white font-medium" style="font-size:15px;">睿聆智能云</span>
+    </div>
+    <nav class="flex items-center gap-0.5 h-full">
+      <a href="01-pending-list-daiban.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>🏠</span> 客服工作台
+      </a>
+      <a href="04-service-management-fuwu.html" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium">
+        <span>📋</span> 业务工作台
+      </a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>⚙️</span> 系统配置台
+      </a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <div class="relative">
+        <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none focus:bg-white/25" />
+      </div>
+      <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs text-white">👤</div>
+    </div>
+  </header>
+
+  <!-- ========== 内容区顶部 Tab 栏 36px ========== -->
+  <div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px;">
+    <span class="text-gray-400 text-xs cursor-pointer hover:text-gray-600 px-1.5 mr-1">&lt;</span>
+    <div class="flex items-center gap-0.5 h-full overflow-x-auto">
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px;">
+        服务管理 <span class="text-gray-300 hover:text-pri ml-0.5">×</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ========== 主体区域 ========== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ========== 左侧菜单 160px ========== -->
+    <aside class="bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0" style="width:160px;">
+      <nav class="py-1">
+        <a href="04-service-management-fuwu.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] bg-pri-light text-pri font-medium border-l-pri transition-colors">
+          <span>📋</span><span>服务管理</span>
+        </a>
+        <a href="05-product-management-chanpin.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>📦</span><span>产品管理</span>
+        </a>
+        <a href="06-project-management-xiangmu.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>📁</span><span>项目管理</span>
+        </a>
+        <a href="08-member-management-huiyuan.html" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>👥</span><span>会员管理</span>
+        </a>
+        <a href="#" class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>🏢</span><span>供应商管理</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ========== 右侧内容区 ========== -->
+    <main class="flex-1 overflow-y-auto bg-white p-4">
+
+      <!-- ===== 筛选条件区 ===== -->
+      <div class="flex items-center gap-3 mb-3 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <label class="text-sm text-gray-500 whitespace-nowrap">服务名称：</label>
+          <input type="text" x-model="searchName" placeholder="请输入服务名称" class="w-48 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="text-sm text-gray-500 whitespace-nowrap">服务分类：</label>
+          <select x-model="searchCategory" class="w-40 border border-gray-300 rounded px-2 py-1 text-sm text-gray-600 outline-none focus:border-pri">
+            <option value="">全部</option>
+            <option value="绿通服务">绿通服务</option>
+            <option value="电话医生服务">电话医生服务</option>
+            <option value="救援费用报销服务">救援费用报销服务</option>
+            <option value="救援服务">救援服务</option>
+            <option value="OCR核保">OCR核保</option>
+            <option value="通用服务工单">通用服务工单</option>
+          </select>
+        </div>
+        <button @click="search()" class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark transition">🔍 查询</button>
+        <button @click="searchName = ''; searchCategory = ''" class="bg-white text-gray-600 border border-gray-300 px-4 py-1 rounded text-sm hover:text-pri hover:border-pri transition">🔄 重置</button>
+        <div class="ml-auto">
+          <button @click="showAddModal = true" class="bg-pri text-white px-4 py-1 rounded text-sm hover:bg-pri-dark transition flex items-center gap-1"><span class="text-sm leading-none">+</span> 新建服务</button>
+        </div>
+      </div>
+
+      <!-- ===== 数据表格 ===== -->
+      <div class="border border-gray-200 rounded overflow-hidden">
+        <table class="w-full" style="border-collapse:collapse;">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="w-8 px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务ID</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务名称</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务分类</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务类型</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务区域</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium whitespace-nowrap">服务方式</th>
+              <th class="px-3 py-2.5 text-left text-xs text-gray-500 font-medium">服务描述</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(row, idx) in filteredList" :key="row.id">
+              <tr class="hover:bg-gray-50 transition-colors"
+                  :class="[
+                    idx < filteredList.length - 1 ? 'border-b border-gray-100' : ''
+                  ]"
+                  :style="''">>
+                <td class="px-3 py-2.5 text-center"><input type="checkbox" class="accent-pri" /></td>
+                <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.id"></td>
+                <td class="px-3 py-2.5 text-sm text-gray-700 font-medium" x-text="row.serviceName"></td>
+                <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.name"></td>
+                <td class="px-3 py-2.5">
+                  <span class="inline-block px-2 py-0.5 rounded text-xs border"
+                    :class="row.serviceType === '项目服务' ? 'bg-purple-50 text-purple-600 border-purple-200' : 'bg-blue-50 text-blue-600 border-blue-200'"
+                    x-text="row.serviceType"></span>
+                </td>
+                <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.area"></td>
+                <td class="px-3 py-2.5 text-sm text-gray-700" x-text="row.method"></td>
+                <td class="px-3 py-2.5 text-sm text-gray-500 max-w-xs" :title="row.desc">
+                  <span x-text="row.desc"></span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 分页 -->
+      <div class="flex items-center justify-end gap-2 mt-3 text-xs text-gray-500">
+        <span>1-<span x-text="filteredList.length"></span> 共 <strong class="text-gray-700" x-text="filteredList.length"></strong> 条</span>
+        <div class="flex items-center gap-1">
+          <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-not-allowed text-gray-300">&lt;</span>
+          <span class="w-6 h-6 border border-pri bg-pri text-white rounded flex items-center justify-center cursor-pointer">1</span>
+          <span class="w-6 h-6 border border-gray-200 rounded flex items-center justify-center cursor-not-allowed text-gray-300">&gt;</span>
+        </div>
+        <select class="border border-gray-300 rounded px-1.5 py-0.5 text-xs outline-none">
+          <option>10 条/页</option>
+        </select>
+      </div>
+
+      </div>
+
+      <!-- ===== 新建服务弹窗 ===== -->
+      <template x-if="showAddModal">
+        <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" @click.self="showAddModal = false">
+          <div class="bg-white rounded-lg shadow-xl w-[520px]" @click.stop>
+            <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200">
+              <span class="text-sm font-medium text-gray-800">新建服务</span>
+              <span @click="showAddModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+            </div>
+            <div class="px-5 py-4 space-y-3">
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务名称 <span class="text-red-500">*</span></label>
+                <input type="text" x-model="newService.serviceName" placeholder="请输入服务名称" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri" />
+              </div>
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务分类 <span class="text-red-500">*</span></label>
+                <select x-model="newService.name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-600 outline-none focus:border-pri">
+                  <option value="">请选择服务分类</option>
+                  <option value="绿通服务">绿通服务</option>
+                  <option value="电话医生服务">电话医生服务</option>
+                  <option value="救援费用报销服务">救援费用报销服务</option>
+                  <option value="救援服务">救援服务</option>
+                  <option value="OCR核保">OCR核保</option>
+                  <option value="通用服务工单">通用服务工单</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务类型</label>
+                <input type="text" value="会员服务" disabled class="w-full border border-gray-200 rounded px-3 py-2 text-sm text-gray-400 bg-gray-50" />
+                <div class="text-[11px] text-gray-400 mt-0.5">默认为会员服务，选择OCR核保分类时自动切换为项目服务</div>
+              </div>
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务区域 <span class="text-red-500">*</span></label>
+                <input type="text" x-model="newService.area" placeholder="请输入服务区域，如：全国" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri" />
+              </div>
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务方式 <span class="text-red-500">*</span></label>
+                <input type="text" x-model="newService.method" placeholder="请输入服务方式，如：拨打热线电话" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri" />
+              </div>
+              <div>
+                <label class="text-sm text-gray-600 mb-1 block">服务描述</label>
+                <textarea x-model="newService.desc" rows="3" placeholder="请输入服务描述" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri resize-none"></textarea>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200">
+              <button @click="showAddModal = false" class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm hover:text-pri hover:border-pri">取消</button>
+              <button @click="addService()" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">确认创建</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+    </main>
+  </div>
+</div>
+
+<script>
+function serviceApp() {
+  return {
+    searchName: '',
+    searchCategory: '',
+    showAddModal: false,
+    newService: { serviceName: '', name: '', area: '', method: '', desc: '' },
+    services: [
+      { id: '1983473382116667394', serviceName: '重疾绿通', name: '绿通服务', serviceType: '会员服务', area: '全国', method: '拨打热线电话', desc: '绿通服务' },
+      { id: '1983473288713711617', serviceName: '儿童心理医生', name: '电话医生服务', serviceType: '会员服务', area: '全国', method: '拨打热线电话', desc: '全科健康咨询，包括：疾病咨询、用药咨询、就诊建议等日常健康咨询' },
+      { id: '1983473054667354113', serviceName: '院前费用报销', name: '救援费用报销服务', serviceType: '会员服务', area: '全国', method: '拨打热线电话', desc: '救援费用报销服务' },
+      { id: '1983472478353207297', serviceName: '院前急救', name: '救援服务', serviceType: '会员服务', area: '全国', method: '拨打热线电话', desc: '白金十分钟救援指导、协助安排救护车、救援医院推荐、协助联络紧急联系人' },
+      { id: '1983472478353207298', serviceName: '中意OCR识别', name: 'OCR核保', serviceType: '项目服务', area: '全国', method: '线上提交', desc: 'OCR识别+表单识别，帮助保险平台进行核保' },
+      { id: '1983472478353207299', serviceName: '通用服务工单', name: '通用服务工单', serviceType: '会员服务', area: '全国', method: '拨打热线电话', desc: '通用服务工单' },
+    ],
+    get filteredList() {
+      let list = this.services;
+      if (this.searchName.trim()) {
+        const kw = this.searchName.trim();
+        list = list.filter(s => s.serviceName.includes(kw) || s.name.includes(kw));
+      }
+      if (this.searchCategory) {
+        list = list.filter(s => s.name === this.searchCategory);
+      }
+      return list;
+    },
+    search() { /* 筛选由 getter 自动处理 */ },
+    addService() {
+      if (!this.newService.serviceName.trim()) { alert('请输入服务名称'); return; }
+      if (!this.newService.name) { alert('请选择服务分类'); return; }
+      this.services.push({
+        id: String(Date.now()),
+        serviceName: this.newService.serviceName,
+        name: this.newService.name,
+        serviceType: this.newService.name === 'OCR核保' ? '项目服务' : '会员服务',
+        area: this.newService.area || '全国',
+        method: this.newService.method || '拨打热线电话',
+        desc: this.newService.desc || ''
+      });
+      this.newService = { serviceName: '', name: '', area: '', method: '', desc: '' };
+      this.showAddModal = false;
+    }
+  }
+}
+</script>
+
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);"><span style="color:#fff;font-size:12px;">功能注释</span></div>
+<!-- 功能注释 - 可拖拽弹窗 -->
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+<div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;"><span style="font-size:14px;font-weight:600;color:#333;">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span></div>
+<div style="margin-bottom:10px;padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">📌 需求说明<br>❶ 服务管理列表展示所有已创建的服务，支持按服务名称和服务分类筛选查询<br>❷ 「OCR核保」服务类型为「项目服务」（无需会员备案即可提供服务），区别于其他分类的「会员服务」<br>❸ 服务分类枚举：绿通服务、电话医生服务、救援费用报销服务、救援服务、OCR核保、通用服务工单</div>
+<div style="margin-bottom:10px;padding:8px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;font-size:12px;color:#1e40af;line-height:1.8;">🔗 交互说明<br>❶ 顶部筛选区支持按「服务名称」模糊搜索和「服务分类」下拉精确筛选，点击重置清空所有条件<br>❷ 点击「+ 新建服务」弹出表单弹窗，填写服务名称、分类、区域、方式、描述后确认创建<br>❸ 表格支持全选/单选复选框，底部分页组件展示数据总条数</div>
+<div style="padding:8px;background:#fef3c7;border:1px solid #fbbf24;border-radius:6px;font-size:12px;color:#92400e;line-height:1.8;">⚠️ 逻辑说明<br>❶ 新建服务时，服务类型默认为「会员服务」；当服务分类选择「OCR核保」时自动切换为「项目服务」<br>❷ 服务名称和服务分类为必填项，未填写时弹出提示阻止提交<br>❸ 筛选逻辑为实时计算（computed getter），名称支持模糊匹配服务名称和分类名称</div>
+</div>
+<!-- 功能注释 - 拖拽脚本 -->
+<script>(function(){var modal=document.getElementById('noteModal');var header=document.getElementById('noteModalHeader');var offsetX=0,offsetY=0,isDragging=false;header.addEventListener('mousedown',function(e){isDragging=true;if(modal.style.transform){var rect=modal.getBoundingClientRect();modal.style.top=rect.top+'px';modal.style.left=rect.left+'px';modal.style.transform='none';}offsetX=e.clientX-modal.getBoundingClientRect().left;offsetY=e.clientY-modal.getBoundingClientRect().top;e.preventDefault();});document.addEventListener('mousemove',function(e){if(!isDragging)return;modal.style.left=(e.clientX-offsetX)+'px';modal.style.top=(e.clientY-offsetY)+'px';});document.addEventListener('mouseup',function(){isDragging=false;});})();</script>
+
+</body>
+</html>
+
+

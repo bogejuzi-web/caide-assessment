@@ -1,0 +1,226 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI体检报告提示词配置 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body{font-size:13px}[x-cloak]{display:none!important}textarea{resize:vertical}</style>
+  <script>tailwind.config={theme:{extend:{colors:{pri:'#00897B','pri-dark':'#00695C','pri-light':'#e0f2f1'}}}}</script>
+</head>
+<body class="bg-gray-100 m-0 p-0" x-data="promptConfig()" x-cloak>
+
+<!-- 顶部导航 -->
+<header class="h-10 bg-pri flex items-center px-4 text-white flex-shrink-0" style="min-height:40px;max-height:40px">
+  <div class="flex items-center gap-1.5 mr-6">
+    <span class="text-base">💎</span>
+    <span class="font-medium text-[15px]">睿聆智能云</span>
+  </div>
+  <nav class="flex items-center gap-0.5 h-full">
+    <a href="01-pending-list-daiban.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:bg-white/10">🏠 客服工作台</a>
+    <a href="04-service-management-fuwu.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:bg-white/10">📋 业务工作台</a>
+    <a href="#" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium">⚙️ 系统配置台</a>
+  </nav>
+  <div class="ml-auto flex items-center gap-3">
+    <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none">
+    <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs">👤</div>
+  </div>
+</header>
+
+<!-- Tab 栏 -->
+<div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px">
+  <span class="text-gray-400 text-xs cursor-pointer px-1.5 mr-1">&lt;</span>
+  <div class="flex items-center gap-0.5 h-full">
+    <span class="flex items-center px-3 py-1.5 text-xs text-gray-500 cursor-pointer bg-white rounded-t border border-b-0 border-gray-200">待办事项 <span class="text-gray-300 ml-0.5">×</span></span>
+    <span class="flex items-center px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px">AI提示词配置 <span class="text-gray-300 ml-0.5">×</span></span>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div class="flex" style="height:calc(100vh - 76px)">
+  <!-- 左侧菜单 -->
+  <aside class="w-[160px] bg-white border-r border-gray-200 flex-shrink-0 overflow-y-auto py-1">
+    <a href="03-scheme-fangan.html" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent">⚙️ 评测方案配置</a>
+    <a href="05-product-management-chanpin.html" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent">📦 产品管理</a>
+    <a href="06-project-management-xiangmu.html" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent">📁 项目管理</a>
+    <a href="#" class="flex items-center gap-2 px-4 py-2.5 text-sm bg-pri-light text-pri font-medium border-l-[3px] border-pri">🤖 AI提示词配置</a>
+  </aside>
+
+  <!-- 右侧内容 -->
+  <main class="flex-1 overflow-y-auto bg-white p-4">
+
+    <!-- 标题行 -->
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-sm font-semibold text-gray-800">AI体检报告提示词配置</h1>
+        <p class="text-xs text-gray-400 mt-0.5">配置AI解读体检报告时使用的系统提示词，影响AI输出的风格、内容和专业度</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-400">最后保存：2025-01-15 14:30</span>
+        <button @click="saveAll()" class="bg-pri text-white px-4 py-1.5 rounded text-xs hover:bg-pri-dark">保存配置</button>
+      </div>
+    </div>
+
+    <!-- Tab 切换 -->
+    <div class="flex border-b border-gray-200 mb-4">
+      <template x-for="(tab, i) in tabs" :key="i">
+        <span @click="activeTab=i" :class="activeTab===i?'text-pri border-b-2 border-pri font-medium':'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-xs cursor-pointer -mb-px" x-text="tab"></span>
+      </template>
+    </div>
+
+    <!-- ===== 单一提示词配置（简化版） ===== -->
+    <div class="space-y-4" x-show="activeTab===0">
+      <!-- 系统提示词 -->
+      <div class="border border-gray-200 rounded p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-1 h-3.5 bg-pri rounded-full"></span>
+            <h3 class="text-xs font-medium text-gray-800">系统角色设定（System Prompt）</h3>
+          </div>
+          <button @click="prompts.system = defaultPrompts.system" class="text-xs text-gray-400 hover:text-pri">恢复默认</button>
+        </div>
+        <p class="text-xs text-gray-400 mb-2">定义AI的角色身份和行为规范，所有对话都会携带此提示词</p>
+        <textarea x-model="prompts.system" rows="8" class="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-700 outline-none focus:border-pri leading-relaxed" placeholder="请输入系统角色提示词..."></textarea>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-xs text-gray-400" x-text="prompts.system.length + ' 字符'"></span>
+          <span class="text-xs text-gray-400">建议 200-500 字符</span>
+        </div>
+      </div>
+
+      <!-- 输出语言风格 -->
+      <div class="border border-gray-200 rounded p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-1 h-3.5 bg-pri rounded-full"></span>
+          <h3 class="text-xs font-medium text-gray-800">输出语言风格</h3>
+        </div>
+        <div class="flex items-center gap-4">
+          <template x-for="style in ['专业严谨','通俗易懂','简洁明了']" :key="style">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="style" :value="style" x-model="prompts.style" class="accent-pri">
+              <span class="text-sm text-gray-600" x-text="style"></span>
+            </label>
+          </template>
+        </div>
+      </div>
+
+      <!-- 温度参数 -->
+      <div class="border border-gray-200 rounded p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-1 h-3.5 bg-pri rounded-full"></span>
+          <h3 class="text-xs font-medium text-gray-800">温度参数（Temperature）</h3>
+        </div>
+        <p class="text-xs text-gray-400 mb-2">控制AI输出的随机性，值越低越稳定，值越高越有创意。体检报告解读建议使用较低值。</p>
+        <div class="flex items-center gap-3">
+          <input type="range" min="0" max="100" x-model="prompts.temperature" class="flex-1 accent-pri">
+          <span class="text-sm text-gray-700 w-10 text-right" x-text="(prompts.temperature/100).toFixed(2)"></span>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-1">
+          <span>0 稳定</span>
+          <span>1.0 创意</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 报告解读提示词 -->
+    <div class="space-y-4" x-show="activeTab===1">
+      <div class="border border-gray-200 rounded p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-1 h-3.5 bg-pri rounded-full"></span>
+            <h3 class="text-xs font-medium text-gray-800">报告解读提示词</h3>
+          </div>
+          <button @click="prompts.report = defaultPrompts.report" class="text-xs text-gray-400 hover:text-pri">恢复默认</button>
+        </div>
+        <p class="text-xs text-gray-400 mb-2">当用户上传体检报告后，AI使用此提示词进行解读分析</p>
+        <textarea x-model="prompts.report" rows="10" class="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-700 outline-none focus:border-pri leading-relaxed" placeholder="请输入报告解读提示词..."></textarea>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-xs text-gray-400" x-text="prompts.report.length + ' 字符'"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 变量模板 -->
+    <div class="space-y-4" x-show="activeTab===2">
+      <div class="bg-pri-light/50 border border-pri/10 rounded p-3 mb-2">
+        <div class="flex items-start gap-2">
+          <span class="text-pri text-sm mt-0.5">💡</span>
+          <div class="text-xs text-gray-600 leading-relaxed">
+            提示词中可使用以下变量，系统会在调用AI时自动替换为实际值。格式：<code class="bg-white px-1 py-0.5 rounded text-pri border border-pri/20">{{变量名}}</code>
+          </div>
+        </div>
+      </div>
+      <div class="border border-gray-200 rounded overflow-hidden">
+        <table class="w-full text-sm" style="border-collapse:collapse">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="text-left py-2 px-3 text-gray-500 font-medium w-40">变量名</th>
+              <th class="text-left py-2 px-3 text-gray-500 font-medium">说明</th>
+              <th class="text-left py-2 px-3 text-gray-500 font-medium w-48">示例值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(v, i) in variables" :key="i">
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-2 px-3"><code class="bg-pri-light text-pri text-xs px-1.5 py-0.5 rounded" x-text="'{{' + v.name + '}}'"></code></td>
+                <td class="py-2 px-3 text-gray-600" x-text="v.desc"></td>
+                <td class="py-2 px-3 text-gray-400" x-text="v.example"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function promptConfig(){
+  const defaultPrompts = {
+    system: '你是一位专业的体检报告解读助手，具备临床医学和健康管理知识。你的任务是帮助用户理解体检报告中的各项指标含义，识别异常值，并提供科学的健康建议。\n\n注意事项：\n1. 使用通俗易懂的语言，避免过多专业术语\n2. 对异常指标给出明确的风险提示\n3. 建议仅供参考，提醒用户如有疑问请咨询医生\n4. 不做疾病诊断，不推荐具体药物',
+    report: '请解读以下体检报告内容：\n\n用户信息：{{userName}}，{{userGender}}，{{userAge}}岁\n报告类型：{{reportType}}\n报告日期：{{reportDate}}\n\n报告内容：\n{{reportContent}}\n\n请按以下格式输出：\n1. 【总体评估】一句话概括报告整体情况\n2. 【指标解读】逐项解读异常指标，说明正常范围和当前值的含义\n3. 【风险提示】标注需要关注的健康风险\n4. 【健康建议】给出针对性的生活方式和复查建议',
+    abnormal: '检测到以下异常指标：\n{{abnormalItems}}\n\n请针对每个异常指标：\n1. 解释该指标的含义和正常范围\n2. 分析可能的原因（生理性/病理性）\n3. 给出具体的改善建议\n4. 说明是否需要进一步检查',
+    advice: '基于用户的体检报告整体情况，请生成一份综合健康建议，包括：\n1. 饮食建议（具体到食物种类）\n2. 运动建议（频率、时长、方式）\n3. 生活习惯调整\n4. 复查建议（时间和项目）\n5. 需要就医的情况提醒'
+  };
+  return {
+    activeTab: 0,
+    tabs: ['系统角色', '报告解读提示词', '变量模板'],
+    prompts: { ...defaultPrompts, style: '通俗易懂', temperature: 20 },
+    defaultPrompts,
+    variables: [
+      { name: 'userName', desc: '用户姓名', example: '张三' },
+      { name: 'userGender', desc: '用户性别', example: '男' },
+      { name: 'userAge', desc: '用户年龄', example: '45' },
+      { name: 'reportType', desc: '报告类型（血常规/生化全套/CT等）', example: '生化全套' },
+      { name: 'reportContent', desc: '报告原文内容（OCR识别结果）', example: '总胆固醇 6.2mmol/L↑ ...' },
+      { name: 'healthArchive', desc: '用户健康档案（既往病史/过敏史/生活习惯等）', example: '过敏史：青霉素；吸烟：已戒烟；BMI：23.5' },
+      { name: 'historyReports', desc: '历史报告摘要（如有）', example: '2024-07 总胆固醇 5.8' },
+    ],
+    get previewText(){
+      return this.prompts.report
+        .replace('{{userName}}','张三')
+        .replace('{{userGender}}','男')
+        .replace('{{userAge}}','45')
+        .replace('{{reportType}}','生化全套')
+        .replace('{{reportDate}}','2025-01-10')
+        .replace('{{reportContent}}','总胆固醇 6.2mmol/L↑\n甘油三酯 2.1mmol/L↑\n空腹血糖 7.1mmol/L↑\n血红蛋白 142g/L（正常）\n白细胞 6.8×10⁹/L（正常）');
+    },
+    saveAll(){ alert('配置已保存'); }
+  }
+}
+</script>
+
+<!-- 功能注释 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)"><span style="color:#fff;font-size:12px">功能注释</span></div>
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px">
+<div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none"><span style="font-size:14px;font-weight:600;color:#333">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999">&times;</span></div>
+<div style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">📌 需求说明<br><br><b>本页用途：</b>配置AI解读体检报告时使用的提示词，控制AI如何分析报告并输出解读结果<br><br><b>各Tab说明：</b><br>❶ 系统角色：定义AI的身份和行为边界（如"你是体检报告解读助手"），所有解读请求都会携带此提示词；可选择输出语言风格（专业严谨/通俗易懂/简洁明了）；温度参数控制输出稳定性，体检解读建议低值（0.2左右）<br>❷ 报告解读提示词：核心业务模板，定义AI拿到报告后按什么格式输出（总体评估/指标解读/风险提示/健康建议）；模板中使用变量占位符，系统调用时自动替换为实际数据<br>❸ 变量模板：列出所有可用的变量，运营人员写提示词时参考此表<br><br><b>变量详细说明：</b><br>• 用户姓名 — 来源：会员备案信息中的姓名<br>• 用户性别 — 来源：会员备案信息中的性别<br>• 用户年龄 — 来源：根据身份证或出生日期自动计算<br>• 报告类型 — 来源：用户上传报告时选择的类型（血常规/生化全套/CT等）<br>• 报告内容 — 来源：用户上传的报告图片经OCR识别后提取的全部文字<br>• 健康档案 — 来源：该会员的万能表单健康档案数据（既往病史、过敏史、生活习惯等），让AI结合个人健康背景给出更精准建议<br>• 历史报告 — 来源：该会员之前提交过的解读记录摘要（如有），让AI对比历史数据分析趋势变化<br><br><b>变量机制：</b>提示词中用双花括号包裹变量名，系统在调用AI时自动将变量替换为该用户的真实数据，实现一套提示词服务所有用户</div>
+
+</div>
+<script>(function(){var m=document.getElementById('noteModal'),h=document.getElementById('noteModalHeader'),ox=0,oy=0,d=false;h.addEventListener('mousedown',function(e){d=true;if(m.style.transform){var r=m.getBoundingClientRect();m.style.top=r.top+'px';m.style.left=r.left+'px';m.style.transform='none'}ox=e.clientX-m.getBoundingClientRect().left;oy=e.clientY-m.getBoundingClientRect().top;e.preventDefault()});document.addEventListener('mousemove',function(e){if(!d)return;m.style.left=(e.clientX-ox)+'px';m.style.top=(e.clientY-oy)+'px'});document.addEventListener('mouseup',function(){d=false})})()</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>解读结果 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={theme:{extend:{colors:{'pri':'#00897B','pri-dark':'#00695C','pri-light':'#e0f2f1'}}}}</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body{font-size:14px;background:#f5f5f5}[x-cloak]{display:none!important}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}.animate-pulse{animation:pulse 2s ease-in-out infinite}</style>
+</head>
+<body class="m-0 p-0">
+<div x-data="{status:'done'}" x-cloak class="max-w-[375px] mx-auto bg-gray-50 min-h-screen flex flex-col relative" style="box-shadow:0 0 20px rgba(0,0,0,0.08);">
+  <header class="bg-white flex items-center px-4 flex-shrink-0 relative border-b border-gray-100" style="height:44px;min-height:44px;">
+    <span class="text-gray-700 text-lg cursor-pointer absolute left-3" onclick="history.back()">←</span>
+    <span class="text-gray-800 font-medium text-base mx-auto">解读结果</span>
+    <!-- 状态切换（演示用） -->
+    <div class="absolute right-3 flex gap-1">
+      <button @click="status='waiting'" class="text-[10px] px-1.5 py-0.5 rounded border" :class="status==='waiting'?'bg-indigo-50 text-indigo-500 border-indigo-200':'text-gray-400 border-gray-200'">等待</button>
+      <button @click="status='done'" class="text-[10px] px-1.5 py-0.5 rounded border" :class="status==='done'?'bg-green-50 text-green-500 border-green-200':'text-gray-400 border-gray-200'">完成</button>
+    </div>
+  </header>
+  <div class="flex-1 overflow-y-auto pb-24">
+    <!-- 等待中 -->
+    <template x-if="status === 'waiting'">
+      <div class="flex flex-col items-center justify-center px-4 pt-24">
+        <div class="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mb-4">
+          <span class="text-3xl">⏳</span>
+        </div>
+        <p class="text-lg font-bold text-gray-800 mb-2">AI 正在分析您的报告...</p>
+        <p class="text-sm text-gray-500 mb-1">预计 1-3 分钟完成</p>
+        <div class="w-40 h-1.5 bg-gray-200 rounded-full overflow-hidden mt-4">
+          <div class="h-full bg-gradient-to-r from-indigo-400 to-purple-500 rounded-full animate-pulse" style="width:65%"></div>
+        </div>
+      </div>
+    </template>
+    <!-- 解读完成 -->
+    <template x-if="status === 'done'">
+      <div class="px-4 pt-4 space-y-4">
+        <!-- 状态卡 -->
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3">
+          <span class="text-2xl">✅</span>
+          <div>
+            <p class="text-sm font-bold text-green-700">解读完成</p>
+            <p class="text-xs text-green-600">2026-04-28 14:35</p>
+          </div>
+        </div>
+        <!-- 总体评估 -->
+        <div class="bg-white rounded-xl p-4">
+          <h3 class="text-sm font-bold text-gray-800 mb-2">📊 总体评估</h3>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-3 py-1 rounded-full text-xs bg-green-50 text-green-600 border border-green-200 font-medium">基本正常</span>
+            <span class="text-xs text-gray-400">共检测 18 项</span>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">整体情况良好，2 项指标轻微偏高，建议关注并定期复查。</p>
+        </div>
+        <!-- 异常指标 -->
+        <div class="bg-white rounded-xl p-4">
+          <h3 class="text-sm font-bold text-gray-800 mb-3">🔍 异常指标</h3>
+          <div class="border border-gray-200 rounded-lg overflow-hidden">
+            <div class="grid grid-cols-4 bg-gray-50 text-[11px] text-gray-500 font-medium">
+              <div class="px-2.5 py-2">指标</div>
+              <div class="px-2.5 py-2">检测值</div>
+              <div class="px-2.5 py-2">参考范围</div>
+              <div class="px-2.5 py-2 text-center">状态</div>
+            </div>
+            <div class="grid grid-cols-4 border-t border-gray-100 text-xs">
+              <div class="px-2.5 py-2.5 text-gray-700">总胆固醇</div>
+              <div class="px-2.5 py-2.5 text-red-500 font-medium">5.8</div>
+              <div class="px-2.5 py-2.5 text-gray-500">3.1-5.2</div>
+              <div class="px-2.5 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] bg-orange-50 text-orange-500">↑偏高</span></div>
+            </div>
+            <div class="grid grid-cols-4 border-t border-gray-100 text-xs">
+              <div class="px-2.5 py-2.5 text-gray-700">空腹血糖</div>
+              <div class="px-2.5 py-2.5 text-orange-500 font-medium">6.2</div>
+              <div class="px-2.5 py-2.5 text-gray-500">3.9-6.1</div>
+              <div class="px-2.5 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] bg-orange-50 text-orange-500">↑偏高</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- 健康建议 -->
+        <div class="bg-white rounded-xl p-4">
+          <h3 class="text-sm font-bold text-gray-800 mb-3">💡 健康建议</h3>
+          <ul class="space-y-2">
+            <li class="text-sm text-gray-600 flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-xs flex-shrink-0 mt-0.5">1</span>减少高脂肪食物摄入，增加膳食纤维</li>
+            <li class="text-sm text-gray-600 flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-xs flex-shrink-0 mt-0.5">2</span>控制碳水化合物摄入，定期监测血糖</li>
+            <li class="text-sm text-gray-600 flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-xs flex-shrink-0 mt-0.5">3</span>每周至少 3 次有氧运动，每次 30 分钟</li>
+          </ul>
+        </div>
+      </div>
+    </template>
+  </div>
+  <!-- 底部按钮（仅完成时显示） -->
+  <template x-if="status === 'done'">
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-100 px-4 py-3" style="z-index:50;">
+      <a href="03-report-upload-shangchuan.html" class="block w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-xl text-base font-medium text-center transition active:scale-[0.98]">🔄 重新提交报告</a>
+    </div>
+  </template>
+</div>
+
+<!-- 功能注释 - 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+  <span style="color:#fff;font-size:12px;">功能注释</span>
+</div>
+
+<!-- 功能注释 - 可拖拽弹窗 -->
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+  <div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;">
+    <span style="font-size:14px;font-weight:600;color:#333;">功能注释</span>
+    <span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span>
+  </div>
+  <div style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+    📌 需求说明<br>❶ AI解读为异步流程：提交后进入等待状态，后台完成分析后自动切换为完成状态，由后端推送状态驱动<br>❷ <b>解读结果展示（重点）：</b>大模型返回的内容格式不固定，可能包含纯文字段落、表格、有序/无序列表、加粗标题等混合格式。前端不能用固定模板渲染，需要使用Markdown渲染组件（如v-md-preview或marked.js）将大模型返回的原始文本直接渲染为富文本，保证表格能正常显示表格样式、列表能正常缩进、标题能正常加粗。本页原型中的4个模块（总体评估/指标解读/风险提示/健康建议）仅为示意，实际以大模型返回的格式为准<br>❸ 解读完成后底部显示「重新提交报告」按钮，可再次上传新报告
+  </div>
+</div>
+
+<!-- 功能注释 - 拖拽脚本 -->
+<script>
+(function(){
+  var modal = document.getElementById('noteModal');
+  var header = document.getElementById('noteModalHeader');
+  var offsetX = 0, offsetY = 0, isDragging = false;
+  header.addEventListener('mousedown', function(e){
+    isDragging = true;
+    if(modal.style.transform){
+      var rect = modal.getBoundingClientRect();
+      modal.style.top = rect.top + 'px';
+      modal.style.left = rect.left + 'px';
+      modal.style.transform = 'none';
+    }
+    offsetX = e.clientX - modal.getBoundingClientRect().left;
+    offsetY = e.clientY - modal.getBoundingClientRect().top;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!isDragging) return;
+    modal.style.left = (e.clientX - offsetX) + 'px';
+    modal.style.top = (e.clientY - offsetY) + 'px';
+  });
+  document.addEventListener('mouseup', function(){
+    isDragging = false;
+  });
+})();
+</script>
+</body>
+</html>
+

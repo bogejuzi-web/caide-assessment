@@ -1,0 +1,738 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>评测方案配置 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'pri': '#00897B',
+            'pri-dark': '#00695C',
+            'pri-light': '#e0f2f1',
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-size: 13px; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-gray-100">
+
+<div x-data="schemeApp()" x-cloak class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ========== 顶部导航栏 40px ========== -->
+  <header class="h-10 bg-pri flex items-center px-4 flex-shrink-0 z-50" style="min-height:40px;max-height:40px;">
+    <!-- 左侧 Logo -->
+    <div class="flex items-center gap-1.5 mr-6">
+      <span class="text-white text-base">💎</span>
+      <span class="text-white font-medium" style="font-size:15px;">睿聆智能云</span>
+    </div>
+    <!-- 中间 Tab -->
+    <nav class="flex items-center gap-0.5 h-full">
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>🏠</span> 客服工作台
+      </a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition">
+        <span>📋</span> 业务工作台
+      </a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium">
+        <span>⚙️</span> 系统配置台
+      </a>
+    </nav>
+    <!-- 右侧 -->
+    <div class="ml-auto flex items-center gap-3">
+      <div class="relative">
+        <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none focus:bg-white/25" />
+      </div>
+      <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs text-white">👤</div>
+      <span class="text-white/70 text-xs cursor-pointer hover:text-white">⋯</span>
+    </div>
+  </header>
+
+  <!-- ========== 内容区顶部 Tab 栏 36px ========== -->
+  <div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px;">
+    <!-- 返回箭头 -->
+    <span class="text-gray-400 text-xs cursor-pointer hover:text-gray-600 px-1.5 mr-1">&lt;</span>
+    <!-- Tab 页签 -->
+    <div class="flex items-center gap-0.5 h-full overflow-x-auto">
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">
+        待办事项 <span class="text-gray-300 hover:text-gray-500 ml-0.5">×</span>
+      </span>
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px;">
+        评测方案配置 <span class="text-gray-300 hover:text-pri ml-0.5">×</span>
+      </span>
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">
+        项目管理 <span class="text-gray-300 hover:text-gray-500 ml-0.5">×</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ========== 主体区域 ========== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ========== 内容区（无左侧菜单，作为二级页面） ========== -->
+    <main class="flex-1 overflow-y-auto bg-white p-4">
+
+      <!-- 返回按钮 + 标题行 -->
+      <div class="flex items-center gap-3 mb-3">
+        <a href="05-product-management-chanpin.html" class="flex items-center gap-1 text-sm text-gray-500 hover:text-pri cursor-pointer">
+          <span>←</span> 返回产品管理
+        </a>
+        <span class="text-gray-300">|</span>
+        <h1 class="text-sm font-semibold text-gray-800">评测方案配置</h1>
+        <span class="inline-block px-2 py-0.5 rounded text-xs bg-green-50 text-green-600 border border-green-200">已启用</span>
+      </div>
+
+      <!-- ===== 2 个 Tab ===== -->
+      <div class="flex border-b border-gray-200 mb-3">
+        <span @click="schemeTab = 'rules'"
+              :class="schemeTab === 'rules' ? 'text-pri border-b-2 border-pri font-medium' : 'text-gray-500 hover:text-gray-700'"
+              class="px-4 py-2 text-xs cursor-pointer -mb-px">规则配置</span>
+        <span @click="schemeTab = 'prompts'"
+              :class="schemeTab === 'prompts' ? 'text-pri border-b-2 border-pri font-medium' : 'text-gray-500 hover:text-gray-700'"
+              class="px-4 py-2 text-xs cursor-pointer -mb-px">提示词配置</span>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- Tab1: 规则配置 -->
+      <!-- ============================================================ -->
+      <template x-if="schemeTab === 'rules'">
+        <div>
+
+          <!-- 影像规则区域 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs text-gray-500">影像规则</div>
+            </div>
+
+            <template x-for="rule in imageRules" :key="rule.id">
+              <div class="border border-gray-200 rounded p-3 mb-2">
+                <!-- 1. 规则名称 + 操作 -->
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-medium text-gray-800" x-text="rule.name"></span>
+                  <div class="flex items-center gap-1">
+                    <span @click="openEditImageRule(rule)" class="text-pri text-xs cursor-pointer hover:underline">编辑</span>
+                  </div>
+                </div>
+                <!-- 2. 识别维度（多维度多行） -->
+                <template x-for="(dim, di) in (rule.dimensions || [])" :key="di">
+                  <div class="flex items-center gap-2 mb-1.5 text-[11px]">
+                    <span class="text-gray-400" x-text="'维度'+(di+1)"></span>
+                    <span class="inline-block px-1.5 py-0.5 rounded border"
+                          :class="dim.type==='high'?'bg-red-50 text-red-500 border-red-200':dim.type==='medium'?'bg-orange-50 text-orange-500 border-orange-200':dim.type==='reject'?'bg-gray-800 text-white border-gray-800':'bg-green-50 text-green-600 border-green-200'"
+                          x-text="{high:'高风险',medium:'中风险',low:'低风险',reject:'拒保'}[dim.type]"></span>
+                    <span class="text-gray-400" x-text="'资料分类：'+dim.category"></span>
+                    <span class="text-gray-400" x-text="'匹配方式：'+(dim.matchMode==='any'?'满足任一':'满足所有')"></span>
+                    <span class="text-gray-400" x-text="'优先级：'+dim.priority"></span>
+                  </div>
+                </template>
+                <!-- 3. 匹配规则（每个维度的关键词/数值） -->
+                <template x-for="(dim, di) in (rule.dimensions || [])" :key="'m'+di">
+                  <div class="bg-gray-50 rounded p-2 mb-1.5 last:mb-0">
+                    <div class="text-[10px] text-gray-400 mb-1" x-text="'维度'+(di+1)+' · '+(dim.matchType==='keyword'?'关键词匹配':'数值范围匹配')"></div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <template x-if="dim.matchType==='keyword'">
+                        <template x-for="(kw,ki) in dim.keywords" :key="ki">
+                          <span class="inline-block bg-white border border-gray-200 text-xs text-gray-600 px-2 py-0.5 rounded" x-text="'🔑 '+kw"></span>
+                        </template>
+                      </template>
+                      <template x-if="dim.matchType==='range'">
+                        <template x-for="(rc,ri) in dim.rangeConditions" :key="ri">
+                          <span class="inline-block bg-white border border-gray-200 text-xs text-gray-600 px-2 py-0.5 rounded" x-text="'📐 '+(rc.fieldName||'')+' '+({gt:'>',lt:'<',eq:'=',gte:'≥',lte:'≤',between:'介于'}[rc.operator]||'')+' '+(rc.value1||'')"></span>
+                        </template>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+
+          <!-- OCR 提取字段配置区域 -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs text-gray-500">OCR 提取字段 <span class="ml-1 text-[10px] text-gray-400">（OCR 识别完成后自动提取并录入以下字段）</span></div>
+              <button @click="showOcrFieldModal = true; editingOcrField = {name:'', fieldKey:'', fieldType:'text', required:false, desc:'', enumValues:''}" class="bg-pri text-white px-3 py-1 rounded text-xs hover:bg-pri-dark transition flex items-center gap-1">
+                <span class="text-sm leading-none">+</span> 新增字段
+              </button>
+            </div>
+
+            <div class="border border-gray-200 rounded overflow-hidden">
+              <!-- 表头 -->
+              <table class="w-full" style="border-collapse:collapse;">
+                <thead>
+                  <tr class="bg-gray-50">
+                    <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[140px]">字段名称</th>
+                    <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[140px]">接口字段</th>
+                    <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[80px]">字段类型</th>
+                    <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium">字段描述</th>
+                    <th class="px-3 py-2 text-center text-[11px] text-gray-500 font-medium w-[60px]">必提取</th>
+                    <th class="px-3 py-2 text-center text-[11px] text-gray-500 font-medium w-[100px]">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(field, fi) in ocrFields" :key="fi">
+                    <tr class="border-t border-gray-200 hover:bg-gray-50 text-xs text-gray-700">
+                      <td class="px-3 py-2" x-text="field.name"></td>
+                      <td class="px-3 py-2">
+                        <code class="text-[11px] text-pri bg-pri-light px-1 py-0.5 rounded" x-text="field.fieldKey"></code>
+                      </td>
+                      <td class="px-3 py-2">
+                        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] border"
+                              :class="{
+                                'bg-blue-50 text-blue-600 border-blue-200': field.fieldType === 'text',
+                                'bg-purple-50 text-purple-600 border-purple-200': field.fieldType === 'date',
+                                'bg-orange-50 text-orange-600 border-orange-200': field.fieldType === 'number',
+                                'bg-green-50 text-green-600 border-green-200': field.fieldType === 'enum'
+                              }"
+                              x-text="({text:'文本',date:'日期',number:'数值',enum:'枚举'}[field.fieldType]) || field.fieldType"></span>
+                      </td>
+                      <td class="px-3 py-2 text-gray-400 text-[11px]" x-text="field.desc || '—'"></td>
+                      <td class="px-3 py-2 text-center">
+                        <span x-show="field.required" class="text-red-500 font-medium">是</span>
+                        <span x-show="!field.required" class="text-gray-300">否</span>
+                      </td>
+                      <td class="px-3 py-2 text-center whitespace-nowrap">
+                        <span class="text-pri text-xs cursor-pointer hover:underline" @click="editingOcrField = {...field, _index: fi}; showOcrFieldModal = true">编辑</span>
+                        <span class="text-gray-300 mx-1">|</span>
+                        <span class="text-red-500 text-xs cursor-pointer hover:underline" @click="ocrFields.splice(fi, 1)">删除</span>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- OCR 提取字段 新增/编辑弹窗 -->
+          <template x-if="showOcrFieldModal">
+            <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" @click.self="showOcrFieldModal = false">
+              <div class="bg-white rounded-lg shadow-xl w-[480px]" @click.stop>
+                <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200">
+                  <span class="text-sm font-medium text-gray-800" x-text="editingOcrField._index !== undefined ? '编辑提取字段' : '新增提取字段'"></span>
+                  <span @click="showOcrFieldModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+                </div>
+                <div class="px-5 py-4 space-y-3">
+                  <div>
+                    <label class="text-sm text-gray-600 mb-1 block"><span class="text-red-500">*</span> 字段名称</label>
+                    <input type="text" x-model="editingOcrField.name" placeholder="如：用户姓名、报告医院" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                  </div>
+                  <div>
+                    <label class="text-sm text-gray-600 mb-1 block"><span class="text-red-500">*</span> 接口字段名（英文）</label>
+                    <input type="text" x-model="editingOcrField.fieldKey" placeholder="如：userName、hospitalName" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri font-mono" />
+                    <div class="text-[10px] text-gray-400 mt-0.5">对应接口返回的字段名，英文驼峰命名</div>
+                  </div>
+                  <div>
+                    <label class="text-sm text-gray-600 mb-1 block"><span class="text-red-500">*</span> 字段类型</label>
+                    <select x-model="editingOcrField.fieldType" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-600 outline-none focus:border-pri">
+                      <option value="text">文本 — 普通文字内容</option>
+                      <option value="number">数值 — 可用于数值范围规则匹配</option>
+                      <option value="date">日期 — 格式 yyyy-MM-dd</option>
+                      <option value="enum">枚举 — 固定选项值</option>
+                    </select>
+                  </div>
+                  <div x-show="editingOcrField.fieldType === 'enum'">
+                    <label class="text-sm text-gray-600 mb-1 block">枚举值列表</label>
+                    <input type="text" x-model="editingOcrField.enumValues" placeholder="用逗号分隔，如：实性结节,部分实性结节,无结节" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                    <div class="text-[10px] text-gray-400 mt-0.5">OCR识别结果将与枚举值进行匹配</div>
+                  </div>
+                  <div>
+                    <label class="text-sm text-gray-600 mb-1 block">字段描述</label>
+                    <input type="text" x-model="editingOcrField.desc" placeholder="简要说明该字段的用途和提取规则" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm outline-none focus:border-pri" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label class="text-sm text-gray-600">是否必提取：</label>
+                    <div @click="editingOcrField.required = !editingOcrField.required"
+                         class="w-10 h-5 rounded-full cursor-pointer relative transition-colors duration-200"
+                         :class="editingOcrField.required ? 'bg-pri' : 'bg-gray-300'">
+                      <div class="w-4 h-4 bg-white rounded-full absolute top-0.5 transition-all duration-200 shadow-sm"
+                           :class="editingOcrField.required ? 'right-0.5' : 'left-0.5'"></div>
+                    </div>
+                    <span class="text-xs" :class="editingOcrField.required ? 'text-red-500' : 'text-gray-400'" x-text="editingOcrField.required ? '必提取（缺失时标记异常）' : '非必提取'"></span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200">
+                  <button @click="showOcrFieldModal = false" class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm hover:text-pri hover:border-pri">取消</button>
+                  <button @click="saveOcrField()" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">保存</button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- 信息判断规则区域 -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs text-gray-500">信息判断</div>
+              <button @click="openAddInfoRule()" class="bg-pri text-white px-3 py-1 rounded text-xs hover:bg-pri-dark transition flex items-center gap-1">
+                <span class="text-sm leading-none">+</span> 新增规则
+              </button>
+            </div>
+
+            <!-- 规则1：客户基本信息匹配 -->
+            <div class="border border-gray-200 rounded p-3 mb-2">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-gray-800">客户基本信息匹配</span>
+                <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">failCode: 01</span>
+              </div>
+              <div class="text-xs text-gray-500 space-y-0.5">
+                <div>📌 客户姓名与备案姓名一致</div>
+                <div>📌 客户性别与备案性别一致</div>
+              </div>
+            </div>
+
+            <!-- 规则2：医院级别符合要求 -->
+            <div class="border border-gray-200 rounded p-3 mb-2">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-gray-800">医院级别符合要求</span>
+                <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">failCode: 02</span>
+              </div>
+              <div class="text-xs text-gray-500">📌 医院名称在二甲及以上医院名单中匹配成功</div>
+            </div>
+
+            <!-- 规则3：报告时效性符合要求 -->
+            <div class="border border-gray-200 rounded p-3 mb-2">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-gray-800">报告时效性符合要求</span>
+                <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">failCode: 03</span>
+              </div>
+              <div class="text-xs text-gray-500">📌 报告日期在产品配置的有效期范围内</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+      </template>
+
+      <!-- ============================================================ -->
+      <!-- Tab2: 提示词配置 -->
+      <!-- ============================================================ -->
+      <template x-if="schemeTab === 'prompts'">
+        <div class="space-y-4">
+
+          <!-- 说明 -->
+          <div class="bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-3 text-xs text-indigo-700 leading-relaxed">
+            💡 提示词用于控制 AI 在 OCR 影像识别、字段提取、信息判断等环节的行为。系统提示词和用户提示词均可根据项目需求自定义编辑。
+          </div>
+
+          <!-- OCR 影像识别提示词 -->
+          <div class="border border-gray-200 rounded-lg">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-pri rounded-full"></span>
+                <span class="text-sm font-medium text-gray-800">OCR 影像识别</span>
+                <span class="text-[10px] text-gray-400">控制 AI 如何识别和提取影像中的文字内容</span>
+              </div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-600 font-medium">系统提示词</label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-pri-light text-pri">可编辑</span>
+                </div>
+                <textarea rows="4" class="w-full bg-white border border-gray-300 rounded px-3 py-2.5 text-xs text-gray-700 outline-none focus:border-pri resize-none leading-relaxed">你是一个专业的医疗影像 OCR 识别助手。请仔细识别上传的医疗报告图片中的所有文字内容，包括：患者信息、诊断结论、检查数据、医生签名等。输出格式为结构化 JSON，确保数值精确、单位完整。</textarea>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-600 font-medium">用户提示词 <span class="text-[10px] text-gray-400">（可自定义补充）</span></label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-pri-light text-pri">可编辑</span>
+                </div>
+                <textarea rows="4" placeholder="可补充特定的识别要求，例如：重点关注肺部结节相关描述、优先提取异常指标数值等" class="w-full border border-gray-300 rounded px-3 py-2.5 text-xs outline-none focus:border-pri resize-none leading-relaxed">请重点关注以下内容：
+1. 肺部结节的数量、大小、位置和性质描述
+2. 异常指标的具体数值和单位
+3. 医生的诊断建议和随访要求</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 字段提取提示词 -->
+          <div class="border border-gray-200 rounded-lg">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-purple-500 rounded-full"></span>
+                <span class="text-sm font-medium text-gray-800">字段提取</span>
+                <span class="text-[10px] text-gray-400">控制 AI 如何从 OCR 文本中提取结构化字段</span>
+              </div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-600 font-medium">系统提示词</label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-pri-light text-pri">可编辑</span>
+                </div>
+                <textarea rows="4" class="w-full bg-white border border-gray-300 rounded px-3 py-2.5 text-xs text-gray-700 outline-none focus:border-pri resize-none leading-relaxed">你是一个医疗数据提取助手。根据 OCR 识别的文本内容，按照预定义的字段列表提取对应的值。对于每个字段，输出字段名、提取值和置信度（0-100）。如果某个字段在文本中未找到，置信度设为 0。</textarea>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-600 font-medium">用户提示词</label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-pri-light text-pri">可编辑</span>
+                </div>
+                <textarea rows="4" placeholder="可补充字段提取的特殊规则，例如：姓名脱敏规则、日期格式要求等" class="w-full border border-gray-300 rounded px-3 py-2.5 text-xs outline-none focus:border-pri resize-none leading-relaxed">提取规则补充：
+1. 用户姓名：保留姓氏，名字用 XX 替代
+2. 结节大小：统一转换为 cm 单位
+3. 报告日期：统一格式为 yyyy-MM-dd</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 保存按钮 -->
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm hover:text-pri hover:border-pri">重置为默认</button>
+            <button class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">保存提示词</button>
+          </div>
+
+        </div>
+      </template>
+
+      <!-- ===== 新增/编辑影像规则弹窗 ===== -->
+      <template x-if="showIRuleModal">
+        <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" @click.self="showIRuleModal = false">
+          <div class="bg-white rounded-lg shadow-xl w-[640px] max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 sticky top-0 bg-white z-10">
+              <span class="text-sm font-medium text-gray-800">新增影像规则</span>
+              <span @click="showIRuleModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+            </div>
+
+            <div class="px-5 py-4">
+              <!-- ① 基本信息 -->
+              <div class="text-xs text-gray-400 font-medium mb-3 flex items-center gap-1">
+                <span class="w-1 h-3 bg-pri rounded-full inline-block"></span> 基本信息
+              </div>
+
+              <div class="mb-3">
+                <label class="text-sm text-gray-600 mb-1 block">规则名称 <span class="text-red-500">*</span></label>
+                <input type="text" x-model="editingIRule.name" placeholder="如：CT报告异常影像" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri" />
+              </div>
+
+              <!-- ② 识别维度（可添加多个，每个含规则类型+资料分类+匹配方式+优先级+匹配规则） -->
+              <template x-for="(dim, di) in editingIRule.dimensions" :key="di">
+              <div class="border border-gray-200 rounded-lg p-4 mb-3">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-medium text-gray-700" x-text="'识别维度 '+(di+1)"></span>
+                  <div class="flex items-center gap-2">
+                    <button x-show="editingIRule.dimensions.length>1" @click="editingIRule.dimensions.splice(di,1)" class="text-red-400 hover:text-red-600 text-xs">✕ 删除</button>
+                  </div>
+                </div>
+                <!-- 规则类型/目标资料分类/匹配方式/优先级（固定一行） -->
+                <div class="border border-gray-200 rounded p-3 mb-3">
+                  <div class="grid grid-cols-4 gap-3 mb-2">
+                    <div class="text-[11px] text-gray-500 font-medium">规则类型 *</div>
+                    <div class="text-[11px] text-gray-500 font-medium">目标资料分类 *</div>
+                    <div class="text-[11px] text-gray-500 font-medium">匹配方式 *</div>
+                    <div class="text-[11px] text-gray-500 font-medium">优先级 *</div>
+                  </div>
+                  <div class="grid grid-cols-4 gap-3 items-center">
+                    <select x-model="dim.type" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri"><option value="high">高风险</option><option value="medium">中风险</option><option value="low">低风险</option><option value="reject">拒保</option></select>
+                    <select x-model="dim.category" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri"><option value="CT报告">CT报告</option><option value="诊断证明">诊断证明</option><option value="检验报告">检验报告</option><option value="病历资料">病历资料</option></select>
+                    <select x-model="dim.matchMode" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri"><option value="any">满足任一条件</option><option value="all">满足所有条件</option></select>
+                    <input type="number" x-model.number="dim.priority" min="1" max="99" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri" />
+                  </div>
+                </div>
+                <!-- 匹配规则 -->
+                <div class="text-[11px] text-gray-500 mb-2 font-medium">匹配规则</div>
+                <div class="flex items-center gap-3 mb-2">
+                  <label class="flex items-center gap-1 cursor-pointer border rounded px-3 py-1.5 text-xs" :class="dim.matchType==='keyword'?'border-pri bg-pri-light':'border-gray-200'"><input type="radio" :name="'mt_'+di" value="keyword" x-model="dim.matchType" class="accent-pri" /> 关键词匹配</label>
+                  <label class="flex items-center gap-1 cursor-pointer border rounded px-3 py-1.5 text-xs" :class="dim.matchType==='range'?'border-pri bg-pri-light':'border-gray-200'"><input type="radio" :name="'mt_'+di" value="range" x-model="dim.matchType" class="accent-pri" /> 数值范围匹配</label>
+                </div>
+                <template x-if="dim.matchType==='keyword'"><div class="border border-gray-200 rounded p-3"><div class="text-[10px] text-gray-500 mb-1.5">关键词（包含任一即命中）</div><div class="flex flex-wrap gap-1 mb-2" x-show="dim.keywords.length>0"><template x-for="(kw,ki) in dim.keywords" :key="ki"><span class="inline-flex items-center gap-0.5 bg-white border border-gray-200 text-[11px] text-gray-700 px-1.5 py-0.5 rounded-full">🔑<span x-text="kw"></span><span @click="dim.keywords.splice(ki,1)" class="text-gray-400 hover:text-red-500 cursor-pointer">×</span></span></template></div><div class="flex items-center gap-1"><input type="text" :id="'kwi_'+di" placeholder="输入关键词按回车" class="flex-1 border border-gray-300 rounded px-2 py-1 text-xs outline-none focus:border-pri" @keydown.enter.prevent="let v=$event.target.value.trim();if(v){dim.keywords.push(v);$event.target.value='';}" /><button @click="let el=document.getElementById('kwi_'+di);let v=el.value.trim();if(v){dim.keywords.push(v);el.value='';}" class="bg-pri text-white px-2 py-1 rounded text-[11px]">添加</button></div></div></template>
+                <template x-if="dim.matchType==='range'"><div class="border border-gray-200 rounded p-3"><div class="text-[10px] text-gray-500 mb-1.5">数值条件</div><template x-for="(rc,ri) in dim.rangeConditions" :key="ri"><div class="flex items-center gap-1 mb-1 bg-gray-50 rounded p-1.5"><input type="text" x-model="rc.fieldName" placeholder="字段" class="w-16 border border-gray-300 rounded px-1 py-0.5 text-[11px] outline-none" /><select x-model="rc.operator" class="border border-gray-300 rounded px-1 py-0.5 text-[11px] outline-none"><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="eq">=</option><option value="gte">≥</option><option value="lte">≤</option><option value="between">介于</option></select><input type="number" x-model="rc.value1" placeholder="值" class="w-14 border border-gray-300 rounded px-1 py-0.5 text-[11px] outline-none" /><input type="text" x-model="rc.unit" placeholder="单位" class="w-12 border border-gray-300 rounded px-1 py-0.5 text-[11px] outline-none" /><button x-show="dim.rangeConditions.length>1" @click="dim.rangeConditions.splice(ri,1)" class="text-red-400 text-[11px]">✕</button></div></template><button @click="dim.rangeConditions.push({fieldName:'',operator:'gt',value1:null,value2:null,unit:''})" class="text-pri text-[11px] hover:underline">+ 添加条件</button></div></template>
+              </div>
+              </template>
+              <button @click="editingIRule.dimensions.push({type:'medium',category:'CT报告',matchMode:'any',priority:editingIRule.dimensions.length+1,matchType:'keyword',keywords:[],rangeConditions:[{fieldName:'',operator:'gt',value1:null,value2:null,unit:''}]})" class="w-full border border-dashed border-pri rounded-lg py-2 text-xs text-pri hover:bg-pri-light mb-3 flex items-center justify-center gap-1">+ 添加识别维度</button>
+
+              <!-- ⑤ 预览区 -->
+              <div class="border-t border-gray-200 pt-3">
+                <div class="text-xs text-gray-400 font-medium mb-2 flex items-center gap-1">
+                  <span class="w-1 h-3 bg-gray-400 rounded-full inline-block"></span> 规则预览
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="text-xs font-medium text-gray-800" x-text="editingIRule.name || '（未填写名称）'"></span>
+                    <span x-show="editingIRule.type === 'high'" class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-red-50 text-red-500 border border-red-200">高风险</span>
+                    <span x-show="editingIRule.type === 'medium'" class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-orange-50 text-orange-500 border border-orange-200">中风险</span>
+                    <span x-show="editingIRule.type === 'low'" class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-green-50 text-green-600 border border-green-200">低风险</span>
+                    <span x-show="editingIRule.type === 'reject'" class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-gray-800 text-white">拒保</span>
+                    <span class="text-[11px] text-gray-400" x-text="'资料分类：' + editingIRule.category"></span>
+                    <span class="text-[11px] text-gray-400" x-text="'匹配类型：' + (editingIRule.matchType === 'keyword' ? '关键词匹配' : '数值范围匹配')"></span>
+                  </div>
+                  <template x-if="editingIRule.matchType === 'keyword'">
+                    <div class="flex flex-wrap gap-1.5">
+                      <template x-for="(kw, ki) in editingIRule.keywords" :key="ki">
+                        <span class="inline-block bg-white border border-gray-200 text-xs text-gray-600 px-2 py-0.5 rounded" x-text="'🔑 ' + kw"></span>
+                      </template>
+                      <span x-show="editingIRule.keywords.length === 0" class="text-xs text-gray-400 italic">暂未添加关键词</span>
+                    </div>
+                  </template>
+                  <template x-if="editingIRule.matchType === 'range'">
+                    <div>
+                      <template x-for="(rc, ri) in editingIRule.rangeConditions" :key="ri">
+                        <div class="text-xs text-gray-600 py-0.5" x-text="'📐 ' + (rc.fieldName || '未填写') + ' ' + ({gt:'>',lt:'<',eq:'=',gte:'≥',lte:'≤',between:'介于'}[rc.operator]||'') + ' ' + (rc.value1 || '?') + (rc.operator === 'between' ? ' ~ ' + (rc.value2 || '?') : '') + ' ' + (rc.unit || '')"></div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200 sticky bottom-0 bg-white">
+              <button @click="showIRuleModal = false" class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm hover:text-pri hover:border-pri">取消</button>
+              <button @click="saveImageRule()" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">保存规则</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== 新增信息判断规则弹窗 ===== -->
+      <template x-if="showInfoRuleModal">
+        <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" @click.self="showInfoRuleModal = false">
+          <div class="bg-white rounded-lg shadow-xl w-[640px] max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 sticky top-0 bg-white z-10">
+              <span class="text-sm font-medium text-gray-800">新增信息判断规则</span>
+              <span @click="showInfoRuleModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer text-lg">&times;</span>
+            </div>
+
+            <div class="px-5 py-4">
+              <!-- ① 基本信息 -->
+              <div class="text-xs text-gray-400 font-medium mb-3 flex items-center gap-1">
+                <span class="w-1 h-3 bg-pri rounded-full inline-block"></span> 基本信息
+              </div>
+
+              <div class="mb-3">
+                <label class="text-sm text-gray-600 mb-1 block">规则名称 <span class="text-red-500">*</span></label>
+                <input type="text" x-model="editingInfoRule.name" placeholder="如：客户基本信息不匹配" class="w-full border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-pri" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="text-sm text-gray-600 mb-1 block">匹配方式 <span class="text-red-500">*</span></label>
+                  <select x-model="editingInfoRule.matchMode" class="w-full border border-gray-300 rounded px-2 py-2 text-sm text-gray-600 outline-none focus:border-pri">
+                    <option value="any">满足任一条件</option>
+                    <option value="all">满足所有条件</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-sm text-gray-600 mb-1 block">优先级 <span class="text-red-500">*</span></label>
+                  <input type="number" x-model.number="editingInfoRule.priority" min="1" max="99" class="w-full border border-gray-300 rounded px-2 py-2 text-sm text-gray-600 outline-none focus:border-pri" />
+                </div>
+              </div>
+
+              <!-- ③ 判定条件 -->
+              <div class="text-xs text-gray-400 font-medium mb-3 flex items-center gap-1">
+                <span class="w-1 h-3 bg-pri rounded-full inline-block"></span> 判定条件
+                <span class="ml-2 text-[10px] text-gray-400" x-text="editingInfoRule.matchMode === 'any' ? '（以下条件满足任意一个即触发）' : '（以下条件需全部满足才触发）'"></span>
+              </div>
+
+              <template x-for="(cond, ci) in editingInfoRule.conditions" :key="ci">
+                <div class="border border-gray-200 rounded-lg p-3 mb-2 hover:border-pri/30 transition-colors">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs text-gray-400 font-medium" x-text="'条件 ' + (ci + 1)"></span>
+                    <span x-show="ci > 0" class="text-[10px] px-1.5 py-0.5 rounded" :class="editingInfoRule.matchMode === 'any' ? 'bg-blue-50 text-blue-500' : 'bg-purple-50 text-purple-500'" x-text="editingInfoRule.matchMode === 'any' ? 'OR' : 'AND'"></span>
+                    <button @click="editingInfoRule.conditions.splice(ci, 1)" class="ml-auto text-red-400 hover:text-red-600 text-xs" x-show="editingInfoRule.conditions.length > 1">✕ 删除</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="text-[11px] text-gray-500 mb-0.5 block">比对字段</label>
+                      <select x-model="cond.field" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs text-gray-600 outline-none focus:border-pri">
+                        <option value="">请选择字段</option>
+                        <option value="姓名">姓名</option>
+                        <option value="性别">性别</option>
+                        <option value="出生日期">出生日期</option>
+                        <option value="身份证号">身份证号</option>
+                        <option value="医院名称">医院名称</option>
+                        <option value="医院级别">医院级别</option>
+                        <option value="报告日期">报告日期</option>
+                        <option value="自定义">自定义</option>
+                        <option value="非字段">非字段</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-[11px] text-gray-500 mb-0.5 block">判断方式</label>
+                      <select x-model="cond.operator" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs text-gray-600 outline-none focus:border-pri">
+                        <option value="not_match">与备案信息一致</option>
+                        <option value="not_in_list">在指定名单内</option>
+                        <option value="timeliness">时效性判断</option>
+                        <option value="manual_flag">人工判断</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mt-2" x-show="cond.operator === 'not_in_list'">
+                    <label class="text-[11px] text-gray-500 mb-0.5 block">上传名单文件</label>
+                    <div class="flex items-center gap-2">
+                      <label class="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded text-xs text-gray-600 cursor-pointer hover:border-pri hover:text-pri transition">
+                        <span>📎</span> 选择文件
+                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                      </label>
+                      <span class="text-[10px] text-gray-400" x-text="cond.listFile || '未选择文件'"></span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1">支持 .xlsx / .xls / .csv 格式(导入表头为对比字段)</div>
+                  </div>
+                  <div class="mt-2" x-show="cond.operator === 'timeliness'">
+                    <label class="text-[11px] text-gray-500 mb-0.5 block">有效期范围</label>
+                    <div class="flex items-center gap-2">
+                      <input type="date" x-model="cond.startDate" class="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri" />
+                      <span class="text-gray-400 text-xs">→</span>
+                      <input type="date" x-model="cond.endDate" class="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri" />
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1">OCR识别的报告日期需在此时间范围内，超出则判定为时效性不符</div>
+                  </div>
+                  <div class="mt-2" x-show="cond.operator === 'manual_flag'">
+                    <label class="text-[11px] text-gray-500 mb-0.5 block">触发按钮文案</label>
+                    <input type="text" x-model="cond.buttonLabel" placeholder="文字中使用英文;号隔开（此处设置的内容将决定客服端选择的标签，如：影像不清晰）" class="w-full border border-gray-300 rounded px-2 py-1.5 text-xs outline-none focus:border-pri" />
+                  </div>
+                </div>
+              </template>
+
+              <button @click="editingInfoRule.conditions.push({field:'', operator:'not_match', listRef:'', buttonLabel:''})" class="w-full border border-dashed border-gray-300 rounded-lg py-2 text-xs text-gray-500 hover:text-pri hover:border-pri transition-colors flex items-center justify-center gap-1 mb-4">
+                <span>+</span> 添加条件
+              </button>
+
+              <!-- ④ 预览区 -->
+              <div class="border-t border-gray-200 pt-3">
+                <div class="text-xs text-gray-400 font-medium mb-2 flex items-center gap-1">
+                  <span class="w-1 h-3 bg-gray-400 rounded-full inline-block"></span> 规则预览
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="text-xs font-medium text-gray-800" x-text="editingInfoRule.name || '（未填写名称）'"></span>
+                    <span class="text-[11px] text-gray-400" x-text="'匹配方式：' + (editingInfoRule.matchMode === 'any' ? '满足任一条件' : '满足所有条件')"></span>
+                  </div>
+                  <template x-for="(cond, ci) in editingInfoRule.conditions" :key="ci">
+                    <div class="text-xs text-gray-600 py-0.5" x-show="cond.field">
+                      <span x-text="'📌 ' + (cond.operator === 'manual_flag' ? '操作人员点击【' + (cond.buttonLabel || '无法识别') + '】触发' : cond.operator === 'timeliness' ? '报告日期在有效期范围内（' + (cond.startDate || '开始') + ' → ' + (cond.endDate || '结束') + '）' : 'OCR识别的' + cond.field + ({not_match:'与备案信息一致', not_in_list:'不在「' + (cond.listRef || '指定名单') + '」中', is_empty:'未被识别到'}[cond.operator] || ''))"></span>
+                    </div>
+                  </template>
+                  <span x-show="editingInfoRule.conditions.every(c => !c.field)" class="text-xs text-gray-400 italic">暂未添加条件</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200 sticky bottom-0 bg-white">
+              <button @click="showInfoRuleModal = false" class="bg-white text-gray-600 border border-gray-300 px-4 py-1.5 rounded text-sm hover:text-pri hover:border-pri">取消</button>
+              <button @click="saveInfoRule()" class="bg-pri text-white px-4 py-1.5 rounded text-sm hover:bg-pri-dark">保存规则</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+
+    </main>
+  </div>
+
+  <!-- 功能注释 - 可拖拽弹窗（移入x-data作用域内） -->
+  <div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+    <div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;"><span style="font-size:14px;font-weight:600;color:#333;">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span></div>
+    <!-- 规则配置视图 -->
+    <div x-show="schemeTab === 'rules'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      📌 需求说明（规则配置）<br>❶ 影像规则：配置OCR识别后的关键词/数值匹配规则，命中后自动标记风险等级（高/中/低/拒保）；一条规则可包含多个识别维度，每个维度独立配置匹配条件<br>❷ OCR提取字段：定义大模型需要从报告中提取哪些结构化字段（如姓名、医院、结节大小等），字段类型决定后续可用的匹配方式；接口字段由技术研发定义，在需要传输的字段下添加接口字段名称，用于传输时定位字段使用<br>❸ 信息判断：配置系统自动校验规则（如姓名是否与备案一致、医院是否在名单中、报告是否在有效期内），校验不通过时返回对应失败原因码
+    </div>
+    <!-- 提示词配置视图 -->
+    <div x-show="schemeTab === 'prompts'" style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">
+      � 需求说明（提示词配置）<br>❶ 提示词控制大模型在OCR影像识别和字段提取两个环节的行为，按流水线顺序执行<br>❷ 每个环节分「系统提示词」和「用户提示词」：系统提示词定义AI角色和输出规范，用户提示词可按项目需求补充特定规则（如关注哪些指标、单位转换等）<br>❸ 修改后需点击「保存提示词」才生效；「重置为默认」可恢复初始预设内容
+    </div>
+    </div>
+
+</div>
+
+
+<!-- ========== Alpine.js 状态 ========== -->
+<script>
+function schemeApp() {
+  return {
+    schemeTab: 'rules',
+    activeMenu: '评测方案配置',
+    // ===== 影像规则弹窗 =====
+    showIRuleModal: false,
+    newKeyword: '',
+    editingIRule: { name: '', dimensions: [{ type: 'medium', category: 'CT报告', matchMode: 'any', priority: 1, matchType: 'keyword', keywords: [], rangeConditions: [{ fieldName: '', operator: 'gt', value1: null, value2: null }] }] },
+
+    openAddImageRule() {
+      this.editingIRule = { name: '', dimensions: [{ type: 'medium', category: 'CT报告', matchMode: 'any', priority: 1, matchType: 'keyword', keywords: [], rangeConditions: [{ fieldName: '', operator: 'gt', value1: null, value2: null }] }] };
+      this.newKeyword = '';
+      this.showIRuleModal = true;
+    },
+
+    openEditImageRule(rule) {
+      this.editingIRule = JSON.parse(JSON.stringify(rule));
+      this.newKeyword = '';
+      this.showIRuleModal = true;
+    },
+
+    saveImageRule() {
+      if (!this.editingIRule.name.trim()) { alert('请输入规则名称'); return; }
+      if (this.editingIRule.matchType === 'keyword' && this.editingIRule.keywords.length === 0) { alert('请至少添加一个关键词'); return; }
+      if (this.editingIRule.matchType === 'range' && this.editingIRule.rangeConditions.some(r => !r.fieldName)) { alert('请填写所有数值条件的字段名'); return; }
+      const dim0 = this.editingIRule.dimensions[0];
+      this.imageRules.push({ id: 'ir' + (this.imageRules.length + 1), name: this.editingIRule.name, type: dim0.type, category: dim0.category, matchType: dim0.matchType === 'keyword' ? '关键词匹配' : '数值范围匹配', dimensions: [...this.editingIRule.dimensions], keywords: dim0.matchType === 'keyword' ? [...dim0.keywords] : dim0.rangeConditions.map(r => r.fieldName + ({gt:'>',lt:'<',eq:'=',gte:'≥',lte:'≤',between:'介于'}[r.operator]) + r.value1) });
+      this.showIRuleModal = false;
+    },
+
+    // ===== 信息判断规则弹窗 =====
+    showInfoRuleModal: false,
+    editingInfoRule: { name: '', judgeType: 'auto', matchMode: 'any', priority: 1, failReason: '', conditions: [{ field: '', operator: 'not_match', listRef: '', buttonLabel: '' }] },
+
+    openAddInfoRule() {
+      this.editingInfoRule = { name: '', judgeType: 'auto', matchMode: 'any', priority: 1, failReason: '', conditions: [{ field: '', operator: 'not_match', listRef: '', buttonLabel: '' }] };
+      this.showInfoRuleModal = true;
+    },
+
+    saveInfoRule() {
+      if (!this.editingInfoRule.name.trim()) { alert('请输入规则名称'); return; }
+      if (this.editingInfoRule.conditions.every(c => !c.field)) { alert('请至少配置一个有效条件'); return; }
+      this.showInfoRuleModal = false;
+    },
+
+    menuItems: [
+      { icon: '⏳', label: '待审核列表', href: '01-pending-list-daiban.html' },
+      { icon: '📑', label: '全部评测', href: '01-pending-list-daiban.html' },
+      { icon: '⚙️', label: '评测方案配置', href: '03-scheme-fangan.html' },
+    ],
+
+    imageRules: [
+      { id: 'ir1', name: 'CT报告异常影像', type: 'medium', category: 'CT报告', matchType: '关键词匹配', dimensions: [
+        { type: 'medium', category: 'CT报告', matchMode: 'any', priority: 1, matchType: 'keyword', keywords: ['结节', '肿块', '占位', '转移', '恶性'], rangeConditions: [] },
+        { type: 'high', category: 'CT报告', matchMode: 'all', priority: 2, matchType: 'range', keywords: [], rangeConditions: [{ fieldName: '结节大小', operator: 'gte', value1: 0.8, value2: null }] }
+      ], keywords: ['结节', '肿块', '占位', '转移', '恶性'] },
+    ],
+
+    // ===== OCR 提取字段 =====
+    showOcrFieldModal: false,
+    editingOcrField: { name: '', fieldKey: '', fieldType: 'text', required: false, desc: '', enumValues: '' },
+    saveOcrField() {
+      if (!this.editingOcrField.name.trim() || !this.editingOcrField.fieldKey.trim()) { alert('请填写字段名称和接口字段名'); return; }
+      const data = { name: this.editingOcrField.name, fieldKey: this.editingOcrField.fieldKey, fieldType: this.editingOcrField.fieldType, required: this.editingOcrField.required, desc: this.editingOcrField.desc || '', enumValues: this.editingOcrField.enumValues || '' };
+      if (this.editingOcrField._index !== undefined) { this.ocrFields[this.editingOcrField._index] = data; }
+      else { this.ocrFields.push(data); }
+      this.showOcrFieldModal = false;
+    },
+    ocrFields: [
+      { name: '用户姓名', fieldKey: 'userName', fieldType: 'text', required: true, desc: 'OCR识别报告中的患者姓名，用于与备案信息比对' },
+      { name: '用户性别', fieldKey: 'userGender', fieldType: 'enum', required: true, desc: '患者性别，枚举值：MALE/FEMALE', enumValues: 'MALE,FEMALE' },
+      { name: '报告医院', fieldKey: 'hospitalName', fieldType: 'text', required: true, desc: '出具报告的医院名称，用于医院级别校验' },
+      { name: '报告时间', fieldKey: 'reportTime', fieldType: 'date', required: true, desc: '报告出具日期，用于时效性校验' },
+      { name: '结节数量', fieldKey: 'noduleNum', fieldType: 'number', required: false, desc: '检出结节的数量' },
+      { name: '结节大小', fieldKey: 'noduleSize', fieldType: 'number', required: false, desc: '最大结节的尺寸数值' },
+      { name: '结节大小单位', fieldKey: 'noduleSizeUnit', fieldType: 'text', required: false, desc: '尺寸单位，如 cm、mm' },
+      { name: '是否实性结节', fieldKey: 'noduleIsSolid', fieldType: 'enum', required: false, desc: '结节性质分类', enumValues: '实性结节,部分实性结节,无结节' },
+      { name: '结节描述', fieldKey: 'noduleDesc', fieldType: 'text', required: false, desc: '结节的详细文字描述，逗号分隔' },
+    ],
+  }
+}
+</script>
+
+<!-- 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);"><span style="color:#fff;font-size:12px;">功能注释</span></div>
+<!-- 拖拽脚本 -->
+<script>(function(){var modal=document.getElementById('noteModal');var header=document.getElementById('noteModalHeader');var offsetX=0,offsetY=0,isDragging=false;header.addEventListener('mousedown',function(e){isDragging=true;if(modal.style.transform){var rect=modal.getBoundingClientRect();modal.style.top=rect.top+'px';modal.style.left=rect.left+'px';modal.style.transform='none';}offsetX=e.clientX-modal.getBoundingClientRect().left;offsetY=e.clientY-modal.getBoundingClientRect().top;e.preventDefault();});document.addEventListener('mousemove',function(e){if(!isDragging)return;modal.style.left=(e.clientX-offsetX)+'px';modal.style.top=(e.clientY-offsetY)+'px';});document.addEventListener('mouseup',function(){isDragging=false;});})();</script>
+
+</body>
+</html>
+
+

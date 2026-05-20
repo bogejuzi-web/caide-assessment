@@ -1,0 +1,610 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>核保审核详情 - 睿聆智能云</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'pri': '#00897B',
+            'pri-dark': '#00695C',
+            'pri-light': '#e0f2f1',
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-size: 13px; }
+    [x-cloak] { display: none !important; }
+    .ocr-text { white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-gray-100">
+
+<div x-data="detailApp()" x-cloak class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ========== 顶部导航栏 40px ========== -->
+  <header class="h-10 bg-pri flex items-center px-4 flex-shrink-0 z-50" style="min-height:40px;max-height:40px;">
+    <div class="flex items-center gap-1.5 mr-6">
+      <span class="text-white text-base">💎</span>
+      <span class="text-white font-medium" style="font-size:15px;">睿聆智能云</span>
+    </div>
+    <nav class="flex items-center gap-0.5 h-full">
+      <a href="01-pending-list-daiban.html" class="flex items-center gap-1 px-3 h-full text-white text-xs bg-white/20 font-medium"><span>🏠</span> 客服工作台</a>
+      <a href="04-service-management-fuwu.html" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition"><span>📋</span> 业务工作台</a>
+      <a href="#" class="flex items-center gap-1 px-3 h-full text-white/70 text-xs hover:text-white hover:bg-white/10 transition"><span>⚙️</span> 系统配置台</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <input type="text" placeholder="搜索" class="w-36 h-6 rounded-full bg-white/15 border border-white/30 text-white text-xs px-3 placeholder-white/50 outline-none focus:bg-white/25" />
+      <div class="w-6 h-6 rounded-full bg-white/30 flex items-center justify-center text-xs text-white">👤</div>
+    </div>
+  </header>
+
+  <!-- ========== 内容区顶部 Tab 栏 ========== -->
+  <div class="h-9 bg-gray-100 border-b border-gray-200 flex items-center px-2 flex-shrink-0" style="min-height:36px;max-height:36px;">
+    <span class="text-gray-400 text-xs cursor-pointer hover:text-gray-600 px-1.5 mr-1">&lt;</span>
+    <div class="flex items-center gap-0.5 h-full overflow-x-auto">
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:text-gray-700 bg-white rounded-t border border-b-0 border-gray-200">待办事项 <span class="text-gray-300 ml-0.5">×</span></span>
+      <span class="relative flex items-center gap-1 px-3 py-1.5 text-xs text-pri font-medium cursor-pointer bg-white rounded-t border border-b-0 border-pri/30" style="border-bottom:2px solid #00897B;margin-bottom:-1px;">核保审核 <span class="text-gray-300 ml-0.5">×</span></span>
+    </div>
+  </div>
+
+  <!-- ========== 主体区域 ========== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ========== 左侧菜单 ========== -->
+    <aside class="bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0" style="width:160px;">
+      <nav class="py-1">
+        <a href="01-pending-list-daiban.html"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] text-gray-600 hover:bg-gray-50 hover:text-gray-800 border-l-transparent transition-colors">
+          <span>📋</span><span>待办事项</span>
+        </a>
+        <a href="01-pending-list-daiban.html"
+           class="flex items-center gap-2 px-4 py-2.5 text-sm border-l-[3px] bg-pri-light text-pri font-medium border-l-pri transition-colors">
+          <span>📑</span><span>OCR核保工单</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ========== 右侧内容区（纵向平铺） ========== -->
+    <main class="flex-1 overflow-y-auto bg-gray-50 p-4">
+
+      <!-- 面包屑 -->
+      <div class="text-xs text-gray-400 mb-2">客服工作台 / 核保审核 / <a href="01-pending-list-daiban.html" class="text-pri hover:underline">待审核列表</a> / 审核详情</div>
+
+      <!-- 标题行 -->
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-sm font-semibold text-gray-800">评测详情 — HB2026041400023</h1>
+        <span class="inline-block px-2 py-0.5 rounded text-xs border bg-orange-50 text-orange-500 border-orange-200">人工审核</span>
+      </div>
+</text>
+</invoke>
+
+      <!-- ===== 区域1：会员信息 ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5 border-l-2 border-pri pl-2">会员信息</h3>
+        <div class="grid grid-cols-6 gap-x-4 gap-y-2 mb-4">
+          <div><div class="text-xs text-gray-400">会员姓名：</div><div class="text-sm text-gray-800 mt-0.5">魏志远【演示】</div></div>
+          <div><div class="text-xs text-gray-400">会员电话：</div><div class="text-sm text-gray-800 mt-0.5">15101656625 <span class="text-pri cursor-pointer">🔗</span></div></div>
+          <div class="col-span-2"><div class="text-xs text-gray-400">会员证件信息：</div><div class="text-sm text-gray-800 mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded text-xs bg-pri-light text-pri border border-pri/20 mr-1">居民证</span> 211222199406251812</div></div>
+          <div><div class="text-xs text-gray-400">性别：</div><div class="text-sm text-gray-800 mt-0.5">男</div></div>
+          <div><div class="text-xs text-gray-400">省市：</div><div class="text-sm text-gray-800 mt-0.5">北京 / 北京市</div></div>
+        </div>
+
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5 border-l-2 border-pri pl-2">项目/服务权益</h3>
+        <div class="grid grid-cols-2 gap-4 mb-3">
+          <div>
+            <div class="text-sm font-medium text-gray-700 mb-2">产品信息</div>
+            <div class="border border-gray-200 rounded p-3 min-h-[60px] flex items-center justify-center">
+              <div class="text-center text-gray-300 text-xs">
+                <div class="text-2xl mb-1">📭</div>
+                暂无数据
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-sm font-medium text-gray-700">服务信息</div>
+              <button class="bg-gray-800 text-white px-3 py-1 rounded text-xs hover:bg-gray-700">✏️ 文本高亮</button>
+            </div>
+            <div class="border border-gray-200 rounded p-3 min-h-[60px] flex items-center justify-center">
+              <div class="text-center text-gray-300 text-xs">
+                <div class="text-2xl mb-1">📭</div>
+                暂无数据
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-pri">
+          项目名称：【服务】【备案方式:】【鉴权方式:】
+        </div>
+      </div>
+
+      <!-- ===== 两栏布局：左侧问卷+影像 | 右侧判定+操作+历史 ===== -->
+      <div class="flex gap-4 items-start">
+
+        <!-- 左栏：影像资料 -->
+        <div class="flex-1 min-w-0">
+
+      <!-- ===== 区域2：影像资料 ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5"><span class="w-1 h-3.5 bg-pri rounded-full"></span> 影像资料</h3>
+        <div class="space-y-5">
+          <template x-for="(group, gi) in mockImages" :key="gi">
+            <div>
+              <!-- 分类标题 -->
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-xs font-medium text-gray-700" x-text="group.name"></span>
+                <span class="inline-block px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-500" x-text="group.images.length + ' 张'"></span>
+              </div>
+              <!-- 每张图片：左侧缩略图+信息 | 右侧OCR识别内容 -->
+              <div class="space-y-3">
+                <template x-for="img in group.images" :key="img.id">
+                  <div class="flex gap-4 border border-gray-100 rounded p-3 hover:bg-gray-50/50">
+                    <!-- 左侧：缩略图 + 基本信息 -->
+                    <div class="flex-shrink-0 w-[100px]">
+                      <div class="w-[80px] h-[80px] bg-gray-100 rounded flex items-center justify-center text-2xl text-gray-300 border border-gray-200 cursor-pointer hover:border-pri">🖼️</div>
+                      <div class="mt-1.5 text-xs">
+                        <div class="flex items-center gap-1">
+                          <span class="text-gray-400" x-text="'置信度 ' + img.confidence + '%'"></span>
+                          <template x-if="img.confidence < 80"><span class="text-orange-500">⚠️</span></template>
+                        </div>
+                        <template x-if="img.hitRule">
+                          <div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-red-50 text-red-500 border border-red-200">命中规则</span></div>
+                        </template>
+                      </div>
+                    </div>
+                    <!-- 右侧：OCR识别内容 -->
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs text-gray-400 mb-1.5">OCR 识别内容</div>
+                      <div class="border border-gray-200 rounded p-3 bg-gray-50 min-h-[80px] text-xs leading-relaxed ocr-text"
+                           :class="img.hitRule ? 'border-red-200 bg-red-50/30' : ''">
+                        <span :class="img.hitRule ? 'text-red-500' : 'text-gray-700'" x-text="img.ocrFullText"></span>
+                      </div>
+                      <template x-if="img.confidence < 80">
+                        <div class="mt-1.5 text-xs text-orange-500 flex items-center gap-1">⚠️ 置信度偏低，建议人工核对原图</div>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <!-- 命中规则提示 -->
+              <template x-if="group.hitRule">
+                <div class="bg-red-50 rounded p-2.5 mt-3 text-xs text-red-500" x-text="'⚠️ 命中规则：' + group.hitRule"></div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- ===== 区域3：OCR 识别字段 ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5">
+          <span class="w-1 h-3.5 bg-pri rounded-full"></span> OCR 识别字段
+          <span class="text-[10px] text-gray-400 ml-1">（已有数据的字段，新识别值以红色标识，可选择替换或保留）</span>
+        </h3>
+
+        <div class="border border-gray-200 rounded overflow-hidden">
+          <table class="w-full" style="border-collapse:collapse;">
+            <thead>
+              <tr class="bg-gray-50">
+                <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium">字段名称</th>
+                <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[100px]">当前值</th>
+                <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[100px]">识别来源</th>
+                <th class="px-3 py-2 text-left text-[11px] text-gray-500 font-medium w-[120px]">新识别值</th>
+                <th class="px-3 py-2 text-center text-[11px] text-gray-500 font-medium w-[80px]">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(f, fi) in ocrFieldValues" :key="fi">
+                <tr class="border-t border-gray-100 hover:bg-gray-50 text-xs">
+                  <td class="px-3 py-2">
+                    <span class="text-gray-700" x-text="f.label"></span>
+                    <code class="text-[10px] text-pri ml-1" x-text="f.key"></code>
+                  </td>
+                  <td class="px-3 py-2">
+                    <input type="text" :value="f.value"
+                           @input="f.value = $event.target.value; f.modified = true; f.conflict = false"
+                           class="text-xs text-gray-800 border border-gray-200 rounded px-1.5 py-0.5 outline-none focus:border-pri w-full" />
+                  </td>
+                  <td class="px-3 py-2">
+                    <span class="inline-block px-1.5 py-0.5 rounded text-[10px] border"
+                          :class="f.modified ? 'bg-blue-50 text-blue-500 border-blue-200' : 'bg-pri-light text-pri border-pri/20'"
+                          x-text="f.modified ? '人工识别' : 'OCR识别'"></span>
+                  </td>
+                  <td class="px-3 py-2">
+                    <template x-if="f.conflict && f.value && f.newValue && f.newValue !== f.value">
+                      <span class="inline-block px-1.5 py-0.5 rounded text-xs border-2 border-red-400 bg-red-50 text-red-600 font-medium" x-text="f.newValue"></span>
+                    </template>
+                    <template x-if="!(f.conflict && f.value && f.newValue && f.newValue !== f.value)">
+                      <span class="text-gray-300">—</span>
+                    </template>
+                  </td>
+                  <td class="px-3 py-2 text-center whitespace-nowrap">
+                    <template x-if="f.conflict && f.value && f.newValue && f.newValue !== f.value">
+                      <div class="flex items-center justify-center gap-1">
+                        <button @click="f.value = f.newValue; f.modified = false; f.conflict = false" class="bg-pri text-white px-2 py-0.5 rounded text-[10px] hover:bg-pri-dark">填充</button>
+                        <button @click="f.conflict = false; f.modified = true" class="bg-white text-gray-500 border border-gray-300 px-2 py-0.5 rounded text-[10px] hover:text-red-500 hover:border-red-300">取消</button>
+                      </div>
+                    </template>
+                    <template x-if="!(f.conflict && f.value && f.newValue && f.newValue !== f.value)">
+                      <span class="text-gray-300 text-[10px]">—</span>
+                    </template>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+        </div><!-- /左栏 -->
+
+        <!-- 右栏：影像判定 + 信息判断 + 审核操作 + 审核历史 -->
+        <div class="w-[360px] flex-shrink-0">
+
+      <!-- ===== 区域4：影像判定 ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5"><span class="w-1 h-3.5 bg-pri rounded-full"></span> 影像判定</h3>
+        <div class="space-y-2">
+          <!-- 命中规则1 -->
+          <div class="border border-orange-200 rounded p-2.5 bg-orange-50/30">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-medium text-gray-800">CT报告异常影像</span>
+              <select x-model="imgRule1Level" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] outline-none focus:border-pri"
+                      :class="imgRule1Level !== imgRule1Original ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="high">高风险</option>
+                <option value="medium">中风险</option>
+                <option value="low">低风险</option>
+                <option value="reject">拒保</option>
+                <option value="miss">未命中</option>
+              </select>
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] border"
+                    :class="imgRule1Level !== imgRule1Original ? 'bg-blue-50 text-blue-500 border-blue-200' : 'bg-pri-light text-pri border-pri/20'"
+                    x-text="imgRule1Level !== imgRule1Original ? '人工识别' : 'OCR识别'"></span>
+              <template x-if="imgRule1Fail">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-red-50 text-red-500 border border-red-200">识别失败</span>
+              </template>
+            </div>
+            <div class="text-xs text-gray-500">命中关键词：<span class="text-orange-500">肺部结节</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 区域3.5：信息判断（v2.3.1 新增）===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-medium text-gray-800 flex items-center gap-1.5">
+            <span class="w-1 h-3.5 bg-pri rounded-full"></span> 信息判断
+            <span class="ml-1 px-1.5 py-0.5 bg-orange-100 text-orange-600 text-[10px] rounded font-medium">v2.3.1</span>
+          </h3>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- 判定项1：客户基本信息匹配（字段对比类型） — 系统自动通过，可人工调整 -->
+          <div class="border border-green-200 rounded p-2.5 bg-green-50/30">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">01</span>
+              <span class="text-xs font-medium text-gray-800 flex-1">客户基本信息匹配</span>
+              <template x-if="infoRule1 === infoRule1Original"><span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-pri-light text-pri border border-pri/20">OCR识别</span></template>
+              <select x-model="infoRule1" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] text-gray-600 outline-none focus:border-pri"
+                      :class="infoRule1 !== infoRule1Original ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="pass">✅ 通过</option>
+                <option value="fail">❌ 不通过</option>
+                <option value="error">⚠️ 识别失败</option>
+                <option value="none">— 未识别到</option>
+              </select>
+              <template x-if="infoRule1 !== infoRule1Original">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-500 border border-blue-200">人工识别</span>
+              </template>
+            </div>
+            <div class="text-[11px] text-gray-500">系统识别：姓名一致、性别一致</div>
+          </div>
+
+          <!-- 判定项2：医院级别符合要求（字段范围类型） — 系统识别失败，可人工调整 -->
+          <div class="border border-orange-200 rounded p-2.5 bg-orange-50/30">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">02</span>
+              <span class="text-xs font-medium text-gray-800 flex-1">医院级别符合要求</span>
+              <template x-if="infoRule2 === infoRule2Original"><span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-pri-light text-pri border border-pri/20">OCR识别</span></template>
+              <select x-model="infoRule2" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] text-gray-600 outline-none focus:border-pri"
+                      :class="infoRule2 !== infoRule2Original ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="pass">✅ 通过</option>
+                <option value="fail">❌ 不通过</option>
+                <option value="error">⚠️ 识别失败</option>
+                <option value="none">— 未识别到</option>
+              </select>
+              <template x-if="infoRule2 !== infoRule2Original">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-500 border border-blue-200">人工识别</span>
+              </template>
+            </div>
+            <div class="text-[11px] text-gray-500">系统识别：医院「XX市第三人民医院」未在名单中匹配</div>
+          </div>
+
+          <!-- 判定项3：报告时效性符合要求（字段范围类型） — 系统自动通过 -->
+          <div class="border border-green-200 rounded p-2.5 bg-green-50/30">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">03</span>
+              <span class="text-xs font-medium text-gray-800 flex-1">报告时效性符合要求</span>
+              <template x-if="infoRule3 === infoRule3Original"><span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-pri-light text-pri border border-pri/20">OCR识别</span></template>
+              <select x-model="infoRule3" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] text-gray-600 outline-none focus:border-pri"
+                      :class="infoRule3 !== infoRule3Original ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="pass">✅ 通过</option>
+                <option value="fail">❌ 不通过</option>
+                <option value="error">⚠️ 识别失败</option>
+                <option value="none">— 未识别到</option>
+              </select>
+              <template x-if="infoRule3 !== infoRule3Original">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-500 border border-blue-200">人工识别</span>
+              </template>
+            </div>
+            <div class="text-[11px] text-gray-500">系统识别：报告日期 2026-03-20，在有效期内</div>
+          </div>
+
+          <!-- 判定项4：影像清晰度（需人工标记类型） -->
+          <div class="border border-gray-200 rounded p-2.5">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">04</span>
+              <span class="text-xs font-medium text-gray-800 flex-1">影像清晰度</span>
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-orange-50 text-orange-500 border border-orange-200">需人工标记</span>
+              <select x-model="infoRule4" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] text-gray-600 outline-none focus:border-pri"
+                      :class="infoRule4 !== '—' ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="—">— 待标记</option>
+                <option value="清晰">清晰</option>
+                <option value="不清晰">不清晰</option>
+              </select>
+              <template x-if="infoRule4 !== '—'">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-500 border border-blue-200">人工识别</span>
+              </template>
+            </div>
+            <div class="text-[11px] text-gray-400">需人工查看影像后标记</div>
+          </div>
+
+          <!-- 判定项5：报告完整性（需人工标记类型） -->
+          <div class="border border-gray-200 rounded p-2.5">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="inline-block px-1 py-0.5 rounded text-[10px] bg-gray-100 text-gray-500">05</span>
+              <span class="text-xs font-medium text-gray-800 flex-1">报告完整性</span>
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-orange-50 text-orange-500 border border-orange-200">需人工标记</span>
+              <select x-model="infoRule5" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] text-gray-600 outline-none focus:border-pri"
+                      :class="infoRule5 !== '—' ? 'border-blue-400 bg-blue-50' : ''">
+                <option value="—">— 待标记</option>
+                <option value="完整">完整</option>
+                <option value="不完整">不完整</option>
+              </select>
+              <template x-if="infoRule5 !== '—'">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-500 border border-blue-200">人工识别</span>
+              </template>
+            </div>
+            <div class="text-[11px] text-gray-400">需人工查看报告后标记</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 区域5：审核操作 ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4 mb-3">
+        <h3 class="text-xs font-medium text-gray-800 mb-3 flex items-center gap-1.5"><span class="w-1 h-3.5 bg-pri rounded-full"></span> 审核操作</h3>
+        <div class="flex items-center gap-3">
+          <button @click="showPassModal = true" class="bg-pri hover:bg-pri-dark text-white px-5 py-2 rounded text-sm">人工审核完成推送保险公司</button>
+        </div>
+      </div>
+
+      <!-- ===== 区域6：审核历史 & 推送记录（底部 Tab） ===== -->
+      <div class="bg-white border border-gray-200 rounded p-4">
+        <div class="flex border-b border-gray-200 mb-3">
+          <span @click="bottomTab = 'history'" :class="bottomTab === 'history' ? 'text-pri border-b-2 border-pri font-medium' : 'text-gray-500 hover:text-gray-700'" class="px-3 py-2 text-xs cursor-pointer -mb-px">审核历史</span>
+          <span @click="bottomTab = 'push'" :class="bottomTab === 'push' ? 'text-pri border-b-2 border-pri font-medium' : 'text-gray-500 hover:text-gray-700'" class="px-3 py-2 text-xs cursor-pointer -mb-px">推送记录</span>
+        </div>
+        <template x-if="bottomTab === 'history'">
+          <div class="relative">
+            <template x-for="(h, hi) in auditHistory" :key="hi">
+              <div class="flex gap-3 pb-4 last:pb-0">
+                <div class="flex flex-col items-center">
+                  <div class="w-2.5 h-2.5 rounded-full flex-shrink-0 mt-1" :class="h.result === '通过' ? 'bg-green-500' : h.result === '驳回' ? 'bg-orange-400' : h.result === '拒绝' ? 'bg-red-500' : h.result === '需人工' ? 'bg-orange-400' : 'bg-blue-500'"></div>
+                  <template x-if="hi < auditHistory.length - 1"><div class="w-0.5 flex-1 bg-gray-200 mt-1"></div></template>
+                </div>
+                <div class="flex-1 -mt-0.5">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs text-gray-700" x-text="h.reviewer"></span>
+                    <span class="text-xs text-gray-400" x-text="h.time"></span>
+                    <span class="inline-block px-2 py-0.5 rounded text-xs border" :class="h.result === '通过' ? 'bg-green-50 text-green-600 border-green-200' : h.result === '驳回' ? 'bg-orange-50 text-orange-500 border-orange-200' : h.result === '拒绝' ? 'bg-red-50 text-red-500 border-red-200' : h.result === '需人工' ? 'bg-orange-50 text-orange-500 border-orange-200' : 'bg-blue-50 text-blue-500 border-blue-200'" x-text="h.result"></span>
+                  </div>
+                  <div class="bg-gray-50 rounded px-2.5 py-1.5 text-xs text-gray-600" x-text="h.comment"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+        <template x-if="bottomTab === 'push'">
+          <div class="space-y-2">
+            <template x-for="(p, pi) in pushRecords" :key="pi">
+              <div class="flex items-center gap-3 p-2.5 rounded border border-gray-100 hover:bg-gray-50">
+                <div class="w-2 h-2 rounded-full flex-shrink-0" :class="p.status === '成功' ? 'bg-green-500' : 'bg-red-500'"></div>
+                <span class="text-xs text-gray-400 flex-shrink-0 w-36" x-text="p.time"></span>
+                <span class="text-xs text-gray-600 flex-1" x-text="p.desc"></span>
+                <span class="inline-block px-2 py-0.5 rounded text-xs border flex-shrink-0" :class="p.status === '成功' ? 'bg-green-50 text-green-600 border-green-200' : 'bg-red-50 text-red-500 border-red-200'" x-text="p.status"></span>
+                <template x-if="p.status === '失败'"><button @click="showToast('正在重新推送...')" class="bg-pri hover:bg-pri-dark text-white px-3 py-1 rounded text-xs flex-shrink-0">重新推送</button></template>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+
+        </div><!-- /右栏 -->
+      </div><!-- /两栏布局 -->
+
+    </main>
+  </div>
+
+  <!-- ========== 无法识别 Modal ========== -->
+  <template x-if="showUnrecognizeModal">
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" @click.self="showUnrecognizeModal = false">
+      <div class="bg-white rounded p-5 w-[400px] max-w-[90vw]" @click.stop>
+        <h3 class="text-sm font-semibold text-gray-800 mb-3">标记无法识别</h3>
+        <p class="text-xs text-gray-500 mb-3">请选择无法识别的原因：</p>
+        <div class="space-y-2 mb-4">
+          <label class="flex items-center gap-3 border border-gray-200 rounded px-4 py-3 cursor-pointer hover:border-pri hover:bg-pri-light/30 transition">
+            <input type="radio" name="unrecognizeReason" value="影像不清晰" class="accent-pri" />
+            <div>
+              <div class="text-sm text-gray-700">影像不清晰</div>
+              <div class="text-xs text-gray-400">图片模糊、拍摄角度不正、光线不足等导致无法识别</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 border border-gray-200 rounded px-4 py-3 cursor-pointer hover:border-pri hover:bg-pri-light/30 transition">
+            <input type="radio" name="unrecognizeReason" value="报告不完整" class="accent-pri" />
+            <div>
+              <div class="text-sm text-gray-700">报告不完整</div>
+              <div class="text-xs text-gray-400">报告页面缺失、关键信息被遮挡或截断</div>
+            </div>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button @click="showUnrecognizeModal = false" class="px-3 py-1.5 rounded text-sm border border-gray-200 text-gray-600 hover:text-pri hover:border-pri">取消</button>
+          <button @click="showUnrecognizeModal = false; showToast('已标记为无法识别')" class="px-3 py-1.5 rounded text-sm bg-orange-400 hover:bg-orange-500 text-white">确认标记</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ========== 通过确认 Modal ========== -->
+  <template x-if="showPassModal">
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" @click.self="showPassModal = false">
+      <div class="bg-white rounded p-5 w-[440px] max-w-[90vw]" @click.stop>
+        <h3 class="text-sm font-semibold text-gray-800 mb-2">确认通过审核</h3>
+        <p class="text-xs text-gray-500 mb-1">确认通过后，该评测数据将自动推送至保险公司进行终审核保。</p>
+        <p class="text-xs text-gray-400 mb-4">评测编号：HB2026041400023 · 会员：张**</p>
+        <div class="flex justify-end gap-2">
+          <button @click="showPassModal = false" class="px-3 py-1.5 rounded text-sm border border-gray-200 text-gray-600 hover:text-pri hover:border-pri">取消</button>
+          <button @click="showPassModal = false; showToast('已通过，数据推送中...')" class="px-3 py-1.5 rounded text-sm bg-green-500 hover:bg-green-600 text-white">确认通过</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ========== 驳回 Modal ========== -->
+  <template x-if="showRejectModal">
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" @click.self="showRejectModal = false">
+      <div class="bg-white rounded p-5 w-[440px] max-w-[90vw]" @click.stop>
+        <h3 class="text-sm font-semibold text-gray-800 mb-3">驳回并要求补充资料</h3>
+        <div class="mb-3">
+          <label class="text-xs text-gray-600 mb-1 block">驳回原因 <span class="text-red-500">*</span></label>
+          <textarea x-model="rejectReason" rows="3" placeholder="请输入驳回原因，用户将收到此通知..." class="w-full border border-gray-200 rounded px-2.5 py-1.5 text-xs outline-none focus:border-pri resize-none"></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="text-xs text-gray-600 mb-1 block">需补充资料类型</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer"><input type="checkbox" class="accent-pri" /> CT报告</label>
+            <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer"><input type="checkbox" class="accent-pri" /> 诊断证明</label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button @click="showRejectModal = false; rejectReason = ''" class="px-3 py-1.5 rounded text-sm border border-gray-200 text-gray-600 hover:text-pri hover:border-pri">取消</button>
+          <button @click="showRejectModal = false; rejectReason = ''; showToast('已驳回，用户将收到通知')" :disabled="!rejectReason.trim()" class="px-3 py-1.5 rounded text-sm bg-orange-400 hover:bg-orange-500 text-white disabled:opacity-50 disabled:cursor-not-allowed">确认驳回</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ========== 拒绝 Modal ========== -->
+  <template x-if="showRefuseModal">
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" @click.self="showRefuseModal = false">
+      <div class="bg-white rounded p-5 w-[440px] max-w-[90vw]" @click.stop>
+        <h3 class="text-sm font-semibold text-gray-800 mb-2">拒绝评测申请</h3>
+        <div class="bg-red-50 border border-red-200 rounded p-2.5 mb-3 text-xs text-red-500">⚠️ 此操作不可撤销。拒绝后评测流程将终止，用户将收到拒绝通知。</div>
+        <div class="mb-4">
+          <label class="text-xs text-gray-600 mb-1 block">拒绝原因 <span class="text-red-500">*</span></label>
+          <textarea x-model="refuseReason" rows="3" placeholder="请输入拒绝原因..." class="w-full border border-gray-200 rounded px-2.5 py-1.5 text-xs outline-none focus:border-pri resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button @click="showRefuseModal = false; refuseReason = ''" class="px-3 py-1.5 rounded text-sm border border-gray-200 text-gray-600 hover:text-pri hover:border-pri">取消</button>
+          <button @click="showRefuseModal = false; refuseReason = ''; showToast('已拒绝，流程已终止')" :disabled="!refuseReason.trim()" class="px-3 py-1.5 rounded text-sm bg-red-500 hover:bg-red-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">确认拒绝</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Toast -->
+  <div x-show="toastMsg" x-transition class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-800/80 text-white px-5 py-2.5 rounded-full text-sm z-[9999]" x-text="toastMsg"></div>
+</div>
+
+<script>
+function detailApp() {
+  return {
+    activeMenu: '待审核列表',
+    menuItems: [
+      { icon: '⏳', label: '待审核列表', href: '01-pending-list-daiban.html' },
+      { icon: '📑', label: '全部评测', href: '01-pending-list-daiban.html' },
+    ],
+    bottomTab: 'history',
+    showPassModal: false,
+    showRejectModal: false,
+    showRefuseModal: false,
+    showUnrecognizeModal: false,
+    rejectReason: '',
+    refuseReason: '',
+    toastMsg: '',
+    supplementCount: 1,
+    imgRule1Level: 'medium',
+    imgRule1Original: 'medium',
+    imgRule1Fail: false,
+    imgRule2Level: 'low',
+    imgRule2Original: 'low',
+    imgRule2Fail: true,
+    infoRule1: 'pass', infoRule1Original: 'pass',
+    infoRule2: 'error', infoRule2Original: 'error',
+    infoRule3: 'pass', infoRule3Original: 'pass',
+    infoRule4: '—',
+    infoRule5: '—',
+    ocrFieldValues: [
+      { label: '用户姓名', key: 'userName', value: '张XX', modified: false, newValue: '张三', conflict: true },
+      { label: '用户性别', key: 'userGender', value: '男', modified: false, newValue: '男', conflict: false },
+      { label: '报告医院', key: 'hospitalName', value: 'XX市第三人民医院', modified: false, newValue: 'XX市第三人民医院', conflict: false },
+      { label: '报告时间', key: 'reportTime', value: '2026-03-20', modified: false, newValue: '2026-03-21', conflict: true },
+      { label: '结节数量', key: 'noduleNum', value: '', modified: false, newValue: '1', conflict: false },
+      { label: '结节大小', key: 'noduleSize', value: '0.6 cm', modified: false, newValue: '0.8 cm', conflict: true },
+      { label: '是否实性结节', key: 'noduleIsSolid', value: '', modified: false, newValue: '部分实性结节', conflict: false },
+      { label: '结节描述', key: 'noduleDesc', value: '', modified: false, newValue: '右肺上叶磨玻璃结节', conflict: false },
+    ],
+    mockQA: [
+      { q: '1. 您是否曾被诊断为以下疾病？（可多选）', answers: [{ label: '高血压', risk: 'low' }, { label: '心脏病', risk: 'high' }] },
+      { q: '2. 过去两年内，您是否有住院记录？', answers: [{ label: '有', risk: 'high' }] },
+      { q: '3. 您目前是否正在服用长期药物？', answers: [{ label: '是', risk: 'low' }] },
+      { q: '4. 您的吸烟情况', answers: [{ label: '从不吸烟', risk: 'none' }] },
+    ],
+    mockImages: [
+      { name: 'CT报告', hitRule: '中风险规则 — CT报告异常影像', images: [
+        { id: 1, ocrText: '肺部结节，建议随访', ocrFullText: '检查所见：双肺纹理清晰，右肺上叶见一约0.6cm磨玻璃结节影，边界尚清。左肺未见明显异常。纵隔未见肿大淋巴结。\n\n诊断意见：\n1. 右肺上叶磨玻璃结节，建议6个月后复查CT\n2. 余肺未见明显异常', confidence: 92, hitRule: true },
+        { id: 2, ocrText: '未见明显异常', ocrFullText: '检查所见：双肺纹理走行自然，肺野清晰，未见明显实质性病变。气管及主支气管通畅，纵隔未见肿大淋巴结。心影大小形态正常。\n\n诊断意见：\n1. 胸部CT平扫未见明显异常', confidence: 88, hitRule: false },
+      ]},
+    ],
+    auditHistory: [
+      { reviewer: '系统', time: '2026-04-14 10:31', result: '识别完成', comment: 'OCR识别完成，进入人工审核' },
+      { reviewer: '张客服', time: '2026-04-14 14:10', result: '推送', comment: '人工审核完成，推送至保险公司' },
+    ],
+    pushRecords: [
+      { time: '2026-04-14 14:15:30', status: '成功', desc: '推送至平安保险核保系统' },
+    ],
+    showToast(msg) { this.toastMsg = msg; setTimeout(() => { this.toastMsg = ''; }, 2500); }
+  }
+}
+</script>
+<!-- 悬浮按钮 -->
+<div onclick="document.getElementById('noteModal').style.display='block'" style="position:fixed;right:30px;bottom:30px;z-index:9998;width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);"><span style="color:#fff;font-size:12px;">功能注释</span></div>
+<div id="noteModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff;border-radius:10px;width:340px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.2);padding:16px;">
+<div id="noteModalHeader" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:move;user-select:none;"><span style="font-size:14px;font-weight:600;color:#333;">功能注释</span><span onclick="document.getElementById('noteModal').style.display='none'" style="cursor:pointer;font-size:18px;color:#999;">&times;</span></div>
+<div style="padding:8px;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;font-size:12px;color:#991b1b;line-height:1.8;">📌 需求说明<br>❶ 核保审核详情页：客服对用户提交的CT报告进行OCR识别结果审核，完成人工复核后推送保险公司终审<br>❷ 整体流程：客户平台传输用户信息+CT报告图片 → 系统OCR识别 → 大模型结构化字段提取 → 影像判断+信息判断 → 人工审核 → 推送保险公司<br>❸ 页面包含：会员信息、影像资料OCR原文、识别字段冲突处理、影像风险判定、信息校验判断、审核操作、审核历史/推送记录</div>
+<div style="padding:8px;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;font-size:12px;color:#1e40af;line-height:1.8;margin-top:8px;">🔗 交互说明<br>❶ OCR识别字段冲突处理：新识别值与当前值不同时红色标识，点击「填充」覆盖或「取消」保留；手动编辑后标签切换为「人工识别」<br>❷ 影像判定/信息判断下拉修改后，标签从「OCR识别」切换为「人工识别」（蓝色边框+蓝色标签视觉区分）<br>❸ 审核操作点击后弹出二次确认弹窗；底部Tab切换「审核历史」和「推送记录」两个视图</div>
+<div style="padding:8px;background:#fef9c3;border:1px solid #fde047;border-radius:6px;font-size:12px;color:#854d0e;line-height:1.8;margin-top:8px;">⚠️ 逻辑说明<br>❶ 信息判断01-03项系统自动判定（可人工覆盖），04-05项（影像清晰度、报告完整性）必须人工标记后才能提交审核<br>❷ 影像判定根据OCR内容自动匹配关键词规则（如"肺部结节"），命中后标记风险等级（高/中/低/拒保/未命中），客服可手动调整<br>❸ 推送失败支持「重新推送」；审核历史以时间线展示，不同结果（通过/驳回/拒绝/需人工）用不同颜色区分</div>
+</div>
+<script>(function(){var modal=document.getElementById('noteModal');var header=document.getElementById('noteModalHeader');var offsetX=0,offsetY=0,isDragging=false;header.addEventListener('mousedown',function(e){isDragging=true;if(modal.style.transform){var rect=modal.getBoundingClientRect();modal.style.top=rect.top+'px';modal.style.left=rect.left+'px';modal.style.transform='none';}offsetX=e.clientX-modal.getBoundingClientRect().left;offsetY=e.clientY-modal.getBoundingClientRect().top;e.preventDefault();});document.addEventListener('mousemove',function(e){if(!isDragging)return;modal.style.left=(e.clientX-offsetX)+'px';modal.style.top=(e.clientY-offsetY)+'px';});document.addEventListener('mouseup',function(){isDragging=false;});})();</script>
+
+</body>
+</html>
+
+
